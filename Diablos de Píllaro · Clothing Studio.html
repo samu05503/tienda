@@ -1,0 +1,3076 @@
+<!DOCTYPE html>
+<html lang="es" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diablos de Píllaro | Clothing Studio — Streetwear 100% Negro</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- jsPDF CDN para generación automática del comprobante PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <!-- Google Fonts: Cinzel Decorative & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#050505',
+            surface: '#0D0D0D',
+            card: '#141414',
+            bone: '#F4F1EA',
+            crimson: '#B91C1C',
+            crimsonBright: '#DC2626',
+            gold: '#D4AF37',
+            ash: '#262626',
+            muted: '#A1A1AA',
+          },
+          fontFamily: {
+            display: ['"Cinzel Decorative"', 'serif'],
+            sans: ['"Space Grotesk"', '"Inter"', 'sans-serif'],
+            body: ['"Inter"', 'sans-serif'],
+          },
+          boxShadow: {
+            crimsonGlow: '0 0 35px rgba(185, 28, 28, 0.25)',
+            goldGlow: '0 0 25px rgba(212, 175, 55, 0.18)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #050505;
+      color: #F4F1EA;
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Fondo atmosférico sutil estilo humo / resplandor carmesí */
+    .hero-atmosphere {
+      background:
+        radial-gradient(ellipse 65% 55% at 50% 10%, rgba(185, 28, 28, 0.22), transparent 65%),
+        radial-gradient(ellipse 40% 45% at 15% 80%, rgba(212, 175, 55, 0.08), transparent 60%),
+        radial-gradient(ellipse 45% 45% at 85% 75%, rgba(185, 28, 28, 0.12), transparent 60%),
+        linear-gradient(180deg, #050505 0%, #090909 50%, #050505 100%);
+    }
+
+    .smoke-layer {
+      background-image:
+        radial-gradient(circle at 20% 35%, rgba(244, 241, 234, 0.04) 0%, transparent 45%),
+        radial-gradient(circle at 78% 60%, rgba(244, 241, 234, 0.035) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(185, 28, 28, 0.07) 0%, transparent 60%);
+      animation: driftSmoke 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes driftSmoke {
+      0% { transform: scale(1) translate3d(0, 0, 0); opacity: 0.7; }
+      100% { transform: scale(1.08) translate3d(-1.5%, 1.5%, 0); opacity: 1; }
+    }
+
+    /* Scrollbar oscuro elegante */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050505;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #262626;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B91C1C;
+    }
+
+    .glass-panel {
+      background: rgba(13, 13, 13, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .product-card:hover .product-img-zoom {
+      transform: scale(1.04);
+    }
+
+    /* Animación suave para toast */
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: slideUpFade 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-bone antialiased min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       CONTENEDOR DE NOTIFICACIONES TOAST
+  ========================================================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- =========================================================
+       BARRA DE NAVEGACIÓN SUPERIOR (STICKY)
+  ========================================================== -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-ash/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20 gap-3">
+        <!-- Logo SVG + Título editable -->
+        <a href="#top" id="brand-home-link" class="flex items-center gap-3 group min-w-0">
+          <div class="w-10 h-10 md:w-11 md:h-11 rounded-full bg-surface border border-gold/40 flex items-center justify-center shrink-0 group-hover:border-crimsonBright transition-colors shadow-goldGlow">
+            <!-- Logo SVG estilizado: "S" afilada dentro de estrella/orbe streetwear -->
+            <svg viewBox="0 0 64 64" class="w-7 h-7 md:w-8 md:h-8 text-bone" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="32" cy="32" r="24" stroke="#D4AF37" stroke-width="1.6" stroke-dasharray="3 2" opacity="0.85"/>
+              <path d="M32 4L36.5 22L54 14L40 28L60 32L40 36L54 50L36.5 42L32 60L27.5 42L10 50L24 36L4 32L24 28L10 14L27.5 22L32 4Z" fill="#B91C1C" fill-opacity="0.22" stroke="#F4F1EA" stroke-width="1.2"/>
+              <path d="M40 20C35 16.5 24.5 17 22.5 23C20.5 29 39.5 30 39.5 38C39.5 45 27 47.5 21 42" stroke="#F4F1EA" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M40 20L43 16.5M21 42L18 45.5" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="leading-tight truncate">
+            <div id="nav-store-name" class="font-display text-sm sm:text-base md:text-lg tracking-wider text-bone truncate">
+              CLOTHING STUDIO
+            </div>
+            <div id="nav-collection-subtitle" class="text-[10px] sm:text-xs tracking-[0.22em] text-gold uppercase truncate">
+              Diablos de Píllaro
+            </div>
+          </div>
+        </a>
+
+        <!-- Enlaces / filtros escritorio -->
+        <nav class="hidden lg:flex items-center gap-1" aria-label="Categorías principales">
+          <button type="button" data-nav-cat="Todos" class="nav-cat-btn px-3.5 py-2 rounded-lg text-sm font-medium text-bone hover:text-gold hover:bg-card transition-colors">
+            Todo
+          </button>
+          <button type="button" data-nav-cat="Hoodies Oversize" class="nav-cat-btn px-3.5 py-2 rounded-lg text-sm font-medium text-muted hover:text-bone hover:bg-card transition-colors">
+            Hoodies Oversize
+          </button>
+          <button type="button" data-nav-cat="Camisetas Oversize" class="nav-cat-btn px-3.5 py-2 rounded-lg text-sm font-medium text-muted hover:text-bone hover:bg-card transition-colors">
+            Camisetas Oversize
+          </button>
+          <button type="button" data-nav-cat="Edición Limitada" class="nav-cat-btn px-3.5 py-2 rounded-lg text-sm font-medium text-muted hover:text-bone hover:bg-card transition-colors">
+            Edición Limitada
+          </button>
+        </nav>
+
+        <!-- Botones de acción -->
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <!-- Guía de tallas -->
+          <button
+            type="button"
+            id="btn-open-size-guide"
+            class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-card border border-ash hover:border-gold/60 text-bone transition-all"
+            title="Abrir guía de tallas Oversize"
+          >
+            <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8.5h18M3 15.5h18M7 8.5v3m4-3v5m4-5v3m4-3v5"/>
+            </svg>
+            <span class="hidden md:inline">Guía de Tallas</span>
+          </button>
+
+          <!-- Modo Admin -->
+          <button
+            type="button"
+            id="btn-toggle-admin"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-surface border border-crimson/50 hover:bg-crimson hover:border-crimsonBright text-bone transition-all"
+            title="Acceso al panel de administración"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            <span id="admin-btn-label" class="hidden sm:inline">Modo Admin</span>
+          </button>
+
+          <!-- Carrito -->
+          <button
+            type="button"
+            id="btn-open-cart"
+            class="relative inline-flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-crimson hover:bg-crimsonBright text-bone transition-all shadow-crimsonGlow"
+            aria-label="Abrir carrito de compras"
+          >
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+            </svg>
+            <span class="hidden sm:inline">Carrito</span>
+            <span id="cart-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold bg-bone text-obsidian">
+              0
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra móvil rápida de categorías -->
+      <div class="flex lg:hidden items-center gap-1.5 pb-2.5 overflow-x-auto no-scrollbar">
+        <button type="button" data-nav-cat="Todos" class="nav-cat-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-card border border-ash text-bone">Todo</button>
+        <button type="button" data-nav-cat="Hoodies Oversize" class="nav-cat-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-surface border border-ash text-muted">Hoodies</button>
+        <button type="button" data-nav-cat="Camisetas Oversize" class="nav-cat-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-surface border border-ash text-muted">Camisetas</button>
+        <button type="button" data-nav-cat="Edición Limitada" class="nav-cat-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-surface border border-ash text-muted">Edición Limitada</button>
+        <button type="button" id="btn-open-size-guide-mobile" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-surface border border-gold/40 text-gold">Guía Tallas</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       VISTA PÚBLICA DE LA TIENDA
+  ========================================================== -->
+  <main id="storefront-view" class="flex-1 flex flex-col">
+
+    <!-- SECCIÓN HERO -->
+    <section id="top" class="relative hero-atmosphere border-b border-ash overflow-hidden">
+      <div class="smoke-layer absolute inset-0 pointer-events-none"></div>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-7 text-center lg:text-left">
+            <!-- Insignia exclusiva color negro -->
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-card/90 border border-gold/40 text-[11px] sm:text-xs font-semibold tracking-widest uppercase text-gold mb-5">
+              <span class="w-2 h-2 rounded-full bg-obsidian border border-bone/70"></span>
+              <span>Drop Exclusivo · Color Único: Negro</span>
+            </div>
+
+            <h1 id="hero-title" class="font-display text-4xl sm:text-5xl md:text-6xl font-black tracking-wide text-bone leading-[1.08] drop-shadow-[0_6px_24px_rgba(185,28,28,0.45)]">
+              DIABLOS DE PÍLLARO
+            </h1>
+
+            <p id="hero-subtitle" class="mt-5 text-sm sm:text-base md:text-lg text-muted max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+              Drop Exclusivo · Prendas 100% en Color Negro · Estampado DTF Alta Definición. Arte gótico ancestral inspirado en la Diablada Pillareña.
+            </p>
+
+            <div class="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+              <a
+                href="#catalogo"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-crimson hover:bg-crimsonBright text-bone font-semibold text-sm sm:text-base transition-all shadow-crimsonGlow"
+              >
+                <span>Explorar Catálogo</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </a>
+              <button
+                type="button"
+                id="btn-hero-whatsapp"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-card hover:bg-surface border border-gold/50 hover:border-gold text-bone font-semibold text-sm sm:text-base transition-all"
+              >
+                <svg class="w-5 h-5 text-emerald-400" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.46 0 .1 5.36.1 11.96c0 2.11.55 4.17 1.6 5.99L0 24l6.2-1.62a11.9 11.9 0 005.86 1.5h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.25-6.2-3.51-8.44zM12.07 21.86h-.01a9.87 9.87 0 01-5.04-1.38l-.36-.21-3.68.96.98-3.59-.24-.37a9.88 9.88 0 01-1.52-5.31c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 012.9 7c0 5.46-4.44 9.9-9.93 9.9zm5.43-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/>
+                </svg>
+                <span>Contactar por WhatsApp</span>
+              </button>
+            </div>
+
+            <!-- Estado de sincronización discreto -->
+            <div class="mt-5 inline-flex items-center gap-2 text-xs text-muted">
+              <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-gold animate-pulse"></span>
+              <span id="sync-status-text">Cargando catálogo...</span>
+            </div>
+          </div>
+
+          <!-- Arte destacado SVG en tarjeta editorial -->
+          <div class="lg:col-span-5 flex justify-center">
+            <div class="relative w-full max-w-sm rounded-2xl bg-card border border-ash p-5 shadow-crimsonGlow">
+              <div class="absolute -top-3 -right-3 px-3 py-1 rounded-full bg-crimson text-bone text-[11px] font-bold tracking-wider uppercase border border-crimsonBright">
+                Edición 2026
+              </div>
+              <div class="rounded-xl bg-obsidian border border-ash/70 overflow-hidden aspect-[4/5] flex items-center justify-center p-4" id="hero-artwork-slot">
+                <!-- Se inserta el arte SVG inicial dinámicamente -->
+              </div>
+              <div class="mt-4 flex items-center justify-between text-xs">
+                <span class="inline-flex items-center gap-1.5 text-bone font-medium">
+                  <svg class="w-3.5 h-3.5 text-gold" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a4 4 0 00-4 4v2H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-1V6a4 4 0 00-4-4zm2 6V6a2 2 0 10-4 0v2h4z" clip-rule="evenodd"/></svg>
+                  Color único: Negro
+                </span>
+                <span class="text-gold font-semibold">DTF Alta Definición</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Franja de beneficios -->
+      <div class="border-t border-ash bg-surface/90">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 grid grid-cols-2 lg:grid-cols-4 gap-3 text-center sm:text-left">
+          <div class="flex items-center justify-center sm:justify-start gap-2.5 text-xs sm:text-sm text-bone">
+            <span class="w-2.5 h-2.5 rounded-full bg-obsidian border-2 border-bone shrink-0"></span>
+            <span>Solo Color Negro</span>
+          </div>
+          <div class="flex items-center justify-center sm:justify-start gap-2.5 text-xs sm:text-sm text-bone">
+            <span class="text-gold text-base">✦</span>
+            <span>DTF Alta Definición</span>
+          </div>
+          <div class="flex items-center justify-center sm:justify-start gap-2.5 text-xs sm:text-sm text-bone">
+            <span class="text-crimsonBright text-base">⬡</span>
+            <span>Tallas S a XL Oversize</span>
+          </div>
+          <div class="flex items-center justify-center sm:justify-start gap-2.5 text-xs sm:text-sm text-bone">
+            <span class="text-emerald-400 text-base">●</span>
+            <span>Pedidos por WhatsApp</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CATÁLOGO PÚBLICO
+    ========================================================== -->
+    <section id="catalogo" class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8">
+        <div>
+          <p class="text-xs uppercase tracking-[0.25em] text-gold font-semibold mb-1.5">Colección Oficial</p>
+          <h2 class="font-display text-2xl sm:text-3xl md:text-4xl text-bone">Catálogo Streetwear</h2>
+          <p class="text-xs sm:text-sm text-muted mt-1.5 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-gold shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a4 4 0 00-4 4v2H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-1V6a4 4 0 00-4-4zm2 6V6a2 2 0 10-4 0v2h4z" clip-rule="evenodd"/></svg>
+            Todas las prendas se fabrican exclusivamente en <strong class="text-bone">Color Negro</strong>.
+          </p>
+        </div>
+
+        <!-- Controles: Buscador y Orden -->
+        <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+          <div class="relative flex-1 sm:w-64">
+            <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+            </svg>
+            <input
+              type="search"
+              id="catalog-search"
+              placeholder="Buscar prenda o diseño..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-card border border-ash text-sm text-bone placeholder:text-muted focus:outline-none focus:border-crimsonBright transition-colors"
+            />
+          </div>
+          <select
+            id="catalog-sort"
+            aria-label="Ordenar productos"
+            class="px-4 py-2.5 rounded-xl bg-card border border-ash text-sm text-bone focus:outline-none focus:border-crimsonBright transition-colors"
+          >
+            <option value="featured">Destacados</option>
+            <option value="price_asc">Menor precio</option>
+            <option value="price_desc">Mayor precio</option>
+            <option value="newest">Más recientes</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Pestañas de categoría -->
+      <div class="flex flex-wrap items-center gap-2 mb-8" id="catalog-category-tabs">
+        <!-- Generado dinámicamente por JS -->
+      </div>
+
+      <!-- Grilla de productos -->
+      <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Generado dinámicamente por JS -->
+      </div>
+
+      <!-- Estado vacío -->
+      <div id="catalog-empty" class="hidden text-center py-16 px-4 rounded-2xl bg-card border border-ash border-dashed">
+        <p class="font-display text-xl text-bone mb-2">Sin prendas encontradas</p>
+        <p class="text-sm text-muted mb-5">Prueba con otro filtro de categoría o palabra clave.</p>
+        <button type="button" id="btn-reset-filters" class="px-5 py-2.5 rounded-xl bg-crimson hover:bg-crimsonBright text-sm font-semibold text-bone transition-colors">
+          Mostrar todo el catálogo
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       PANEL DE ADMINISTRACIÓN COMPLETO (OCULTO POR DEFECTO)
+  ========================================================== -->
+  <section id="admin-view" class="hidden flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    <!-- Cabecera del panel Admin -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 mb-6 border-b border-ash">
+      <div>
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-crimson/20 border border-crimson/50 text-xs font-semibold text-crimsonBright mb-2">
+          <span>● Panel de Administración Activo</span>
+        </div>
+        <h2 class="font-display text-2xl sm:text-3xl text-bone">Gestión de Tienda</h2>
+        <p class="text-xs sm:text-sm text-muted mt-1">
+          Edita productos, sube y comprime fotos reales, configura tu WhatsApp y revisa tus pedidos.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" id="btn-admin-back-store" class="px-4 py-2.5 rounded-xl bg-card hover:bg-surface border border-ash hover:border-gold/60 text-sm font-semibold text-bone transition-all inline-flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          Ver Tienda como Cliente
+        </button>
+        <button type="button" id="btn-admin-logout" class="px-4 py-2.5 rounded-xl bg-surface hover:bg-crimson/20 border border-ash hover:border-crimson text-sm font-medium text-muted hover:text-bone transition-all">
+          Bloquear Admin
+        </button>
+      </div>
+    </div>
+
+    <!-- Pestañas del Panel Admin -->
+    <div class="flex flex-wrap gap-2 mb-6 border-b border-ash pb-3">
+      <button type="button" data-admin-tab="products" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-crimson text-bone transition-colors">
+        1. Productos & Fotos
+      </button>
+      <button type="button" data-admin-tab="settings" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-card text-muted hover:text-bone border border-ash transition-colors">
+        2. Tienda & WhatsApp
+      </button>
+      <button type="button" data-admin-tab="orders" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-card text-muted hover:text-bone border border-ash transition-colors inline-flex items-center gap-2">
+        <span>3. Pedidos Registrados</span>
+        <span id="admin-orders-count" class="px-2 py-0.5 rounded-full text-xs bg-bone text-obsidian font-bold">0</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: PRODUCTOS & EDITOR DE FOTOS -->
+    <div id="admin-tab-products" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-bold text-bone">Inventario del Catálogo</h3>
+          <p class="text-xs text-muted">Regla bloqueada: todas las prendas se guardan como <strong class="text-bone">Color único: Negro</strong>.</p>
+        </div>
+        <button type="button" id="btn-new-product" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-crimson hover:bg-crimsonBright text-sm font-semibold text-bone shadow-crimsonGlow transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Nuevo Producto
+        </button>
+      </div>
+
+      <!-- Lista de productos admin -->
+      <div id="admin-products-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Renderizado por JS -->
+      </div>
+    </div>
+
+    <!-- TAB 2: CONFIGURACIÓN DE TIENDA & WHATSAPP -->
+    <div id="admin-tab-settings" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <form id="settings-form" class="lg:col-span-8 bg-card border border-ash rounded-2xl p-6 space-y-5">
+          <h3 class="text-lg font-bold text-bone border-b border-ash pb-3">Configuración de WhatsApp & Tienda</h3>
+
+          <!-- WhatsApp -->
+          <div class="p-4 rounded-xl bg-surface border border-emerald-500/30 space-y-2.5">
+            <label for="setting-whatsapp" class="block text-sm font-semibold text-bone">
+              Número de WhatsApp para recibir pedidos
+            </label>
+            <p class="text-xs text-muted">
+              Ingresa solo dígitos con código de país (ej. <code class="text-gold">593987654321</code> para Ecuador). Sin "+", espacios ni guiones.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input
+                type="text"
+                id="setting-whatsapp"
+                placeholder="593987654321"
+                class="flex-1 px-4 py-2.5 rounded-xl bg-obsidian border border-ash text-bone text-sm focus:outline-none focus:border-emerald-400"
+              />
+              <button
+                type="button"
+                id="btn-test-whatsapp"
+                class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-bone text-sm font-semibold transition-colors whitespace-nowrap"
+              >
+                Probar chat
+              </button>
+            </div>
+            <p class="text-xs text-muted break-all">
+              Vista previa del enlace: <span id="wa-preview-link" class="text-emerald-400 font-mono">https://wa.me/</span>
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="setting-store-name" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Nombre de la Tienda</label>
+              <input type="text" id="setting-store-name" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-ash text-bone text-sm focus:outline-none focus:border-crimsonBright" />
+            </div>
+            <div>
+              <label for="setting-subtitle" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Subtítulo de Colección</label>
+              <input type="text" id="setting-subtitle" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-ash text-bone text-sm focus:outline-none focus:border-crimsonBright" />
+            </div>
+          </div>
+
+          <div>
+            <label for="setting-hero-title" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Título Principal del Hero</label>
+            <input type="text" id="setting-hero-title" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-ash text-bone text-sm focus:outline-none focus:border-crimsonBright" />
+          </div>
+
+          <div>
+            <label for="setting-hero-subtitle" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Descripción del Hero</label>
+            <textarea id="setting-hero-subtitle" rows="2" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-ash text-bone text-sm focus:outline-none focus:border-crimsonBright"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="setting-shipping-mode" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Modalidad de Envío</label>
+              <select id="setting-shipping-mode" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-ash text-bone text-sm focus:outline-none focus:border-crimsonBright">
+                <option value="coordinate">Por coordinar en WhatsApp</option>
+                <option value="free">Envío Gratis ($0.00)</option>
+                <option value="fixed">Monto fijo USD</option>
+              </select>
+            </div>
+            <div>
+              <label for="setting-shipping-cost" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Costo de Envío ($)</label>
+              <input type="number" step="0.01" min="0" id="setting-shipping-cost" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-ash text-bone text-sm focus:outline-none focus:border-crimsonBright" />
+            </div>
+            <div>
+              <label for="setting-admin-pin" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">PIN Panel Admin</label>
+              <input type="text" id="setting-admin-pin" maxlength="10" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-ash text-bone text-sm focus:outline-none focus:border-crimsonBright" />
+            </div>
+          </div>
+
+          <div class="pt-2 flex justify-end">
+            <button type="submit" class="px-6 py-3 rounded-xl bg-crimson hover:bg-crimsonBright text-bone text-sm font-semibold shadow-crimsonGlow transition-all">
+              Guardar Configuración
+            </button>
+          </div>
+        </form>
+
+        <!-- Respaldo y migración JSON -->
+        <div class="lg:col-span-4 space-y-5">
+          <div class="bg-card border border-ash rounded-2xl p-6 space-y-4">
+            <h3 class="text-base font-bold text-bone border-b border-ash pb-2.5">Respaldo / Migración JSON</h3>
+            <p class="text-xs text-muted leading-relaxed">
+              Exporta todo tu catálogo (incluyendo las fotos comprimidas) en un archivo <code class="text-gold">.json</code> para respaldarlo o llevarlo a tu proyecto local en Visual Studio Code.
+            </p>
+            <button type="button" id="btn-export-json" class="w-full py-2.5 px-4 rounded-xl bg-surface hover:bg-obsidian border border-gold/50 text-gold text-sm font-semibold transition-colors">
+              Exportar catálogo + fotos (JSON)
+            </button>
+            <label class="block w-full py-2.5 px-4 rounded-xl bg-surface hover:bg-obsidian border border-ash hover:border-bone text-bone text-sm font-semibold text-center cursor-pointer transition-colors">
+              Importar respaldo JSON
+              <input type="file" id="input-import-json" accept="application/json,.json" class="hidden" />
+            </label>
+          </div>
+
+          <div class="bg-card border border-crimson/40 rounded-2xl p-6 space-y-3">
+            <h3 class="text-base font-bold text-crimsonBright">Restaurar Catálogo Demo</h3>
+            <p class="text-xs text-muted leading-relaxed">
+              Vuelve a cargar los 6 productos iniciales de la colección Diablos de Píllaro.
+            </p>
+            <button type="button" id="btn-restore-demo" class="w-full py-2.5 px-4 rounded-xl bg-crimson/20 hover:bg-crimson border border-crimson/60 text-bone text-sm font-semibold transition-colors">
+              Restaurar datos demo
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: PEDIDOS REGISTRADOS -->
+    <div id="admin-tab-orders" class="hidden space-y-4">
+      <div id="admin-orders-list" class="space-y-4">
+        <!-- Renderizado dinámicamente -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       FOOTER
+  ========================================================== -->
+  <footer class="border-t border-ash bg-surface mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+      <div>
+        <div class="font-display text-lg text-bone tracking-wider">CLOTHING STUDIO</div>
+        <p class="text-xs text-gold uppercase tracking-[0.2em] mt-0.5">Diablos de Píllaro · Streetwear 100% Negro</p>
+        <p class="text-xs text-muted mt-2">Hecho con estética oscura inspirada en la tradición pillareña.</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-3 text-xs">
+        <button type="button" id="btn-footer-size-guide" class="px-3.5 py-2 rounded-lg bg-card border border-ash hover:border-gold/60 text-bone transition-colors">Guía de Tallas</button>
+        <button type="button" id="btn-footer-whatsapp" class="px-3.5 py-2 rounded-lg bg-card border border-emerald-500/40 hover:border-emerald-400 text-emerald-400 transition-colors">WhatsApp Directo</button>
+        <button type="button" id="btn-footer-admin" class="px-3.5 py-2 rounded-lg bg-card border border-ash hover:border-crimson text-muted hover:text-bone transition-colors">Panel Admin</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       CARRITO DESPLEGABLE (DRAWER)
+  ========================================================== -->
+  <div id="cart-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex justify-end">
+    <aside id="cart-drawer" class="w-full max-w-md bg-surface border-l border-ash h-full flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between p-5 border-b border-ash">
+        <div>
+          <h3 class="font-display text-xl text-bone">Tu Carrito</h3>
+          <p class="text-xs text-muted">Prendas exclusivas · Color único: Negro</p>
+        </div>
+        <button type="button" id="btn-close-cart" class="p-2 rounded-xl bg-card border border-ash text-muted hover:text-bone transition-colors" aria-label="Cerrar carrito">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+        <!-- Lista de items -->
+        <div id="cart-items-container" class="space-y-3"></div>
+
+        <!-- Totales -->
+        <div id="cart-summary-box" class="hidden rounded-2xl bg-card border border-ash p-4 space-y-2 text-sm">
+          <div class="flex justify-between text-muted">
+            <span>Subtotal</span>
+            <span id="cart-subtotal" class="text-bone font-semibold">$0.00</span>
+          </div>
+          <div class="flex justify-between text-muted">
+            <span>Envío</span>
+            <span id="cart-shipping" class="text-bone font-medium">Por coordinar</span>
+          </div>
+          <div class="border-t border-ash pt-2.5 flex justify-between text-base font-bold">
+            <span class="text-bone">Total</span>
+            <span id="cart-total" class="text-gold">$0.00</span>
+          </div>
+          <button type="button" id="btn-clear-cart" class="text-xs text-muted hover:text-crimsonBright underline pt-1">
+            Vaciar carrito
+          </button>
+        </div>
+
+        <!-- Formulario pedido WhatsApp -->
+        <form id="checkout-form" class="hidden space-y-3.5 rounded-2xl bg-card border border-ash p-4">
+          <h4 class="text-sm font-bold text-bone flex items-center gap-2">
+            <span>Datos para enviar por WhatsApp</span>
+          </h4>
+
+          <div>
+            <label for="order-name" class="block text-xs text-muted mb-1">Nombre completo *</label>
+            <input type="text" id="order-name" required placeholder="Ej. Mateo Toapanta" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-ash text-sm text-bone focus:outline-none focus:border-crimsonBright" />
+          </div>
+          <div>
+            <label for="order-city" class="block text-xs text-muted mb-1">Ciudad / Cantón *</label>
+            <input type="text" id="order-city" required placeholder="Ej. Píllaro, Ambato, Quito..." class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-ash text-sm text-bone focus:outline-none focus:border-crimsonBright" />
+          </div>
+          <div>
+            <label for="order-address" class="block text-xs text-muted mb-1">Dirección / referencia de entrega</label>
+            <input type="text" id="order-address" placeholder="Ej. Parque central, local esquina" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-ash text-sm text-bone focus:outline-none focus:border-crimsonBright" />
+          </div>
+          <div>
+            <label for="order-note" class="block text-xs text-muted mb-1">Nota adicional (opcional)</label>
+            <textarea id="order-note" rows="2" placeholder="Ej. Entrega en la tarde" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-ash text-sm text-bone focus:outline-none focus:border-crimsonBright"></textarea>
+          </div>
+
+          <!-- Número de WhatsApp destino visible y editable rápidamente -->
+          <div class="p-3 rounded-xl bg-obsidian border border-emerald-500/35 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">WhatsApp destino</span>
+              <button type="button" id="btn-toggle-quick-wa" class="text-[11px] text-gold hover:underline">Cambiar número aquí</button>
+            </div>
+            <div id="checkout-wa-display" class="text-sm font-mono text-bone">+593987654321</div>
+            <div id="checkout-wa-edit-box" class="hidden pt-1 flex gap-2">
+              <input type="text" id="checkout-wa-input" placeholder="593987654321" class="flex-1 px-3 py-1.5 rounded-lg bg-card border border-ash text-xs text-bone focus:outline-none focus:border-emerald-400" />
+              <button type="button" id="btn-save-quick-wa" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-xs font-semibold text-bone">OK</button>
+            </div>
+          </div>
+
+          <button type="submit" id="btn-submit-whatsapp" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-bone font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-lg">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.46 0 .1 5.36.1 11.96c0 2.11.55 4.17 1.6 5.99L0 24l6.2-1.62a11.9 11.9 0 005.86 1.5h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.25-6.2-3.51-8.44z"/></svg>
+            Realizar Pedido por WhatsApp
+          </button>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <!-- =========================================================
+       MODAL DETALLE DE PRODUCTO
+  ========================================================== -->
+  <div id="product-detail-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="relative w-full max-w-4xl bg-surface border border-ash rounded-2xl overflow-hidden shadow-2xl my-auto">
+      <button type="button" id="btn-close-detail" class="absolute top-3.5 right-3.5 z-10 p-2 rounded-xl bg-obsidian/90 border border-ash text-muted hover:text-bone transition-colors" aria-label="Cerrar detalle">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <div id="product-detail-content" class="grid grid-cols-1 md:grid-cols-2"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL GUÍA DE TALLAS OVERSIZE
+  ========================================================== -->
+  <div id="size-guide-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-surface border border-ash rounded-2xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display text-xl text-bone">Guía de Tallas Oversize</h3>
+        <button type="button" data-close-modal="size-guide-modal" class="p-1.5 rounded-lg bg-card border border-ash text-muted hover:text-bone">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="text-xs text-muted mb-4">Medidas aproximadas en centímetros (cm) tomadas en plano sobre la prenda. Corte amplio streetwear.</p>
+      <div class="overflow-x-auto rounded-xl border border-ash">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-card text-gold text-xs uppercase">
+            <tr>
+              <th class="px-4 py-3">Talla</th>
+              <th class="px-4 py-3">Ancho pecho</th>
+              <th class="px-4 py-3">Largo total</th>
+              <th class="px-4 py-3">Hombro</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-ash text-bone">
+            <tr><td class="px-4 py-2.5 font-bold">S</td><td class="px-4 py-2.5">56 cm</td><td class="px-4 py-2.5">70 cm</td><td class="px-4 py-2.5">54 cm</td></tr>
+            <tr><td class="px-4 py-2.5 font-bold">M</td><td class="px-4 py-2.5">59 cm</td><td class="px-4 py-2.5">73 cm</td><td class="px-4 py-2.5">57 cm</td></tr>
+            <tr><td class="px-4 py-2.5 font-bold">L</td><td class="px-4 py-2.5">62 cm</td><td class="px-4 py-2.5">76 cm</td><td class="px-4 py-2.5">60 cm</td></tr>
+            <tr><td class="px-4 py-2.5 font-bold">XL</td><td class="px-4 py-2.5">65 cm</td><td class="px-4 py-2.5">79 cm</td><td class="px-4 py-2.5">63 cm</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-xs text-muted">¿Dudas entre dos tallas? Escríbenos por WhatsApp y te asesoramos.</p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL PIN ADMINISTRADOR
+  ========================================================== -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="pin-form" class="w-full max-w-sm bg-surface border border-crimson/50 rounded-2xl p-6 shadow-crimsonGlow space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl text-bone">Acceso Admin</h3>
+        <button type="button" data-close-modal="pin-modal" class="p-1.5 rounded-lg bg-card border border-ash text-muted hover:text-bone">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="text-xs text-muted">Ingresa el PIN para editar productos, subir fotos y configurar WhatsApp.</p>
+      <div class="p-2.5 rounded-lg bg-card border border-gold/30 text-xs text-gold">
+        ACCSESO RESTRINGIDO <strong>....</strong>
+      </div>
+      <input
+        type="password"
+        id="pin-input"
+        placeholder="Ingresa el PIN"
+        class="w-full px-4 py-3 rounded-xl bg-obsidian border border-ash text-center text-lg tracking-[0.4em] text-bone focus:outline-none focus:border-crimsonBright"
+      />
+      <p id="pin-error" class="hidden text-xs text-crimsonBright text-center"></p>
+      <button type="submit" class="w-full py-3 rounded-xl bg-crimson hover:bg-crimsonBright text-bone font-semibold text-sm transition-colors">
+        Entrar al Panel Admin
+      </button>
+    </form>
+  </div>
+
+  <!-- =========================================================
+       MODAL CONFIRMACIÓN DE PEDIDO WHATSAPP
+  ========================================================== -->
+  <div id="order-confirm-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-lg bg-surface border border-emerald-500/40 rounded-2xl p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-xs uppercase tracking-wider text-emerald-400 font-semibold">Pedido generado</span>
+          <h3 id="confirm-order-id" class="font-display text-2xl text-bone">#DP-2026-0000</h3>
+        </div>
+        <button type="button" data-close-modal="order-confirm-modal" class="p-1.5 rounded-lg bg-card border border-ash text-muted hover:text-bone">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Estado real de generación del PDF -->
+      <div id="pdf-status-banner" class="p-3 rounded-xl bg-card border border-gold/40 text-xs text-gold flex items-center gap-2">
+        <span id="pdf-status-dot" class="w-2 h-2 rounded-full bg-gold animate-pulse shrink-0"></span>
+        <span id="pdf-status-text">Generando comprobante PDF...</span>
+      </div>
+
+      <!-- Enlace directo visible de WhatsApp -->
+      <div class="p-2.5 rounded-xl bg-obsidian border border-ash text-[11px] text-muted">
+        <span class="uppercase tracking-wider font-semibold text-emerald-400 block mb-1">Enlace directo de WhatsApp:</span>
+        <span id="confirm-wa-url-text" class="font-mono text-bone/90 break-all select-all"></span>
+      </div>
+
+      <pre id="confirm-order-preview" class="whitespace-pre-wrap text-xs font-mono bg-obsidian border border-ash rounded-xl p-4 max-h-52 overflow-y-auto text-bone"></pre>
+
+      <!-- Botones principales nativos: WhatsApp + Descargar PDF -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <a id="btn-reopen-wa" href="#" target="_blank" rel="noopener noreferrer" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-bone text-sm font-bold text-center transition-colors flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.46 0 .1 5.36.1 11.96c0 2.11.55 4.17 1.6 5.99L0 24l6.2-1.62a11.9 11.9 0 005.86 1.5h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.25-6.2-3.51-8.44z"/></svg>
+          Abrir chat de WhatsApp
+        </a>
+        <a id="btn-download-pdf-link" href="#" download="pedido.pdf" class="py-3 px-4 rounded-xl bg-surface hover:bg-obsidian border border-gold/60 text-gold text-sm font-bold text-center transition-colors flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          Descargar PDF
+        </a>
+      </div>
+
+      <!-- Botones secundarios -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button type="button" id="btn-preview-pdf" class="py-2 px-3 rounded-xl bg-card hover:bg-obsidian border border-ash text-bone text-xs font-semibold transition-colors">
+          Ver / Imprimir PDF
+        </button>
+        <button type="button" id="btn-copy-wa-link" class="py-2 px-3 rounded-xl bg-card hover:bg-obsidian border border-ash text-emerald-400 text-xs font-semibold transition-colors">
+          Copiar link de WhatsApp
+        </button>
+        <button type="button" id="btn-copy-order-msg" class="py-2 px-3 rounded-xl bg-card hover:bg-obsidian border border-ash text-bone text-xs font-semibold transition-colors">
+          Copiar mensaje del pedido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL VISTA PREVIA / IMPRESIÓN DEL COMPROBANTE PDF -->
+  <div id="pdf-preview-modal" class="hidden fixed inset-0 z-[65] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-4xl h-[88vh] bg-surface border border-gold/50 rounded-2xl p-4 sm:p-5 flex flex-col gap-3 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 border-b border-ash pb-3">
+        <div>
+          <h3 class="font-display text-lg text-bone">Vista previa del comprobante</h3>
+          <p id="pdf-preview-filename" class="text-xs text-gold font-mono"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-print-receipt" class="px-3.5 py-2 rounded-xl bg-crimson hover:bg-crimsonBright text-xs font-semibold text-bone transition-colors">
+            Imprimir comprobante
+          </button>
+          <button type="button" data-close-modal="pdf-preview-modal" class="p-2 rounded-xl bg-card border border-ash text-muted hover:text-bone">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="flex-1 bg-white rounded-xl overflow-hidden relative">
+        <iframe id="pdf-preview-iframe" title="Vista previa PDF" class="w-full h-full border-0 hidden"></iframe>
+        <div id="pdf-preview-html" class="w-full h-full overflow-y-auto p-6 text-neutral-900 bg-white"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL EDITOR DE PRODUCTO + EDITOR DE FOTOS
+  ========================================================== -->
+  <div id="product-editor-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-start justify-center p-3 sm:p-6 overflow-y-auto">
+    <form id="product-editor-form" class="w-full max-w-4xl bg-surface border border-ash rounded-2xl p-5 sm:p-6 my-4 shadow-2xl space-y-6">
+      <div class="flex items-center justify-between border-b border-ash pb-4">
+        <div>
+          <h3 id="editor-modal-title" class="font-display text-2xl text-bone">Nuevo Producto</h3>
+          <p class="text-xs text-muted mt-0.5">Color bloqueado: <strong class="text-bone">● Color único: Negro</strong></p>
+        </div>
+        <button type="button" data-close-modal="product-editor-modal" class="p-2 rounded-xl bg-card border border-ash text-muted hover:text-bone">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <input type="hidden" id="edit-prod-id" />
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="edit-prod-name" class="block text-xs uppercase tracking-wider text-muted mb-1">Nombre del producto *</label>
+          <input type="text" id="edit-prod-name" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-ash text-sm text-bone focus:outline-none focus:border-crimsonBright" />
+        </div>
+        <div>
+          <label for="edit-prod-category" class="block text-xs uppercase tracking-wider text-muted mb-1">Categoría</label>
+          <select id="edit-prod-category" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-ash text-sm text-bone focus:outline-none focus:border-crimsonBright">
+            <option value="Hoodies Oversize">Hoodies Oversize</option>
+            <option value="Camisetas Oversize">Camisetas Oversize</option>
+            <option value="Edición Limitada">Edición Limitada</option>
+          </select>
+        </div>
+        <div>
+          <label for="edit-prod-price" class="block text-xs uppercase tracking-wider text-muted mb-1">Precio USD ($) *</label>
+          <input type="number" step="0.01" min="0" id="edit-prod-price" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-ash text-sm text-bone focus:outline-none focus:border-crimsonBright" />
+        </div>
+        <div>
+          <label for="edit-prod-old-price" class="block text-xs uppercase tracking-wider text-muted mb-1">Precio anterior (opcional)</label>
+          <input type="number" step="0.01" min="0" id="edit-prod-old-price" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-ash text-sm text-bone focus:outline-none focus:border-crimsonBright" />
+        </div>
+        <div>
+          <label for="edit-prod-stock" class="block text-xs uppercase tracking-wider text-muted mb-1">Stock numérico</label>
+          <input type="number" min="0" id="edit-prod-stock" value="10" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-ash text-sm text-bone focus:outline-none focus:border-crimsonBright" />
+        </div>
+        <div>
+          <label for="edit-prod-status" class="block text-xs uppercase tracking-wider text-muted mb-1">Estado</label>
+          <select id="edit-prod-status" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-ash text-sm text-bone focus:outline-none focus:border-crimsonBright">
+            <option value="En Stock">En Stock</option>
+            <option value="Últimas unidades">Últimas unidades</option>
+            <option value="Agotado">Agotado</option>
+          </select>
+        </div>
+        <div>
+          <label for="edit-prod-badge" class="block text-xs uppercase tracking-wider text-muted mb-1">Etiqueta promocional</label>
+          <select id="edit-prod-badge" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-ash text-sm text-bone focus:outline-none focus:border-crimsonBright">
+            <option value="">Ninguna</option>
+            <option value="Drop Exclusivo">Drop Exclusivo</option>
+            <option value="Nuevo">Nuevo</option>
+            <option value="Más Vendido">Más Vendido</option>
+          </select>
+        </div>
+        <div>
+          <span class="block text-xs uppercase tracking-wider text-muted mb-1">Color (bloqueado)</span>
+          <div class="w-full px-3.5 py-2.5 rounded-xl bg-card border border-gold/40 text-sm text-bone flex items-center gap-2">
+            <svg class="w-4 h-4 text-gold" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a4 4 0 00-4 4v2H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-1V6a4 4 0 00-4-4zm2 6V6a2 2 0 10-4 0v2h4z" clip-rule="evenodd"/></svg>
+            <span>● Color único: Negro</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <span class="block text-xs uppercase tracking-wider text-muted mb-1.5">Tallas disponibles</span>
+        <div class="flex flex-wrap gap-2">
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-obsidian border border-ash text-sm cursor-pointer">
+            <input type="checkbox" class="edit-size-cb accent-crimson" value="S" checked /> S
+          </label>
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-obsidian border border-ash text-sm cursor-pointer">
+            <input type="checkbox" class="edit-size-cb accent-crimson" value="M" checked /> M
+          </label>
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-obsidian border border-ash text-sm cursor-pointer">
+            <input type="checkbox" class="edit-size-cb accent-crimson" value="L" checked /> L
+          </label>
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-obsidian border border-ash text-sm cursor-pointer">
+            <input type="checkbox" class="edit-size-cb accent-crimson" value="XL" checked /> XL
+          </label>
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-obsidian border border-ash text-sm cursor-pointer">
+            <input type="checkbox" class="edit-size-cb accent-crimson" value="XXL" /> XXL
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <label for="edit-prod-desc" class="block text-xs uppercase tracking-wider text-muted mb-1">Descripción</label>
+        <textarea id="edit-prod-desc" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-ash text-sm text-bone focus:outline-none focus:border-crimsonBright"></textarea>
+      </div>
+      <div>
+        <label for="edit-prod-specs" class="block text-xs uppercase tracking-wider text-muted mb-1">Detalles de tela / Estampado DTF</label>
+        <input type="text" id="edit-prod-specs" placeholder="Ej. Algodón pesado 320g · Estampado DTF Alta Definición" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-ash text-sm text-bone focus:outline-none focus:border-crimsonBright" />
+      </div>
+
+      <!-- EDITOR Y GESTOR DE FOTOS -->
+      <div class="rounded-2xl bg-card border border-ash p-4 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h4 class="text-sm font-bold text-bone">Editor y Gestor de Fotos</h4>
+            <p class="text-xs text-muted">Sube imágenes (auto-comprimidas máx. 700px WebP/JPEG) o pega una URL externa.</p>
+          </div>
+        </div>
+
+        <!-- Zona Drag & Drop + Botón Subir + URL -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <label id="drop-zone" class="flex flex-col items-center justify-center p-4 rounded-xl bg-obsidian border-2 border-dashed border-ash hover:border-crimsonBright cursor-pointer transition-colors text-center">
+            <svg class="w-6 h-6 text-gold mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            <span class="text-xs font-semibold text-bone">Subir o arrastrar fotos aquí</span>
+            <span class="text-[11px] text-muted">PNG, JPG, WebP</span>
+            <input type="file" id="input-prod-photos" accept="image/*" multiple class="hidden" />
+          </label>
+          <div class="flex flex-col justify-center gap-2">
+            <input type="url" id="input-prod-photo-url" placeholder="https://ejemplo.com/foto-negra.jpg" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-ash text-xs text-bone focus:outline-none focus:border-crimsonBright" />
+            <button type="button" id="btn-add-photo-url" class="py-2 px-3.5 rounded-xl bg-surface hover:bg-obsidian border border-gold/40 text-gold text-xs font-semibold transition-colors">
+              + Agregar foto desde URL
+            </button>
+          </div>
+        </div>
+
+        <!-- Miniaturas actuales -->
+        <div id="editor-photos-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+        <!-- Controles de edición rápida sobre foto seleccionada -->
+        <div id="photo-adjust-panel" class="hidden rounded-xl bg-obsidian border border-ash p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-gold">Ajustes rápidos de la foto seleccionada</span>
+            <button type="button" id="btn-apply-photo-adjust" class="px-3 py-1.5 rounded-lg bg-crimson hover:bg-crimsonBright text-xs font-semibold text-bone">
+              Aplicar ajustes
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="flex items-center justify-center bg-card rounded-xl border border-ash p-2 aspect-square max-h-48 overflow-hidden">
+              <img id="adjust-preview-img" src="" alt="Vista previa" class="max-h-full max-w-full rounded-lg transition-all" />
+            </div>
+            <div class="space-y-3 text-xs">
+              <div>
+                <label class="flex justify-between text-muted mb-1"><span>Brillo</span><span id="val-brightness">100%</span></label>
+                <input type="range" id="range-brightness" min="50" max="150" value="100" class="w-full accent-crimson" />
+              </div>
+              <div>
+                <label class="flex justify-between text-muted mb-1"><span>Contraste</span><span id="val-contrast">100%</span></label>
+                <input type="range" id="range-contrast" min="50" max="150" value="100" class="w-full accent-crimson" />
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="btn-rotate-photo" class="px-3 py-1.5 rounded-lg bg-card border border-ash text-bone hover:border-gold">↻ Rotar 90°</button>
+                <button type="button" id="btn-toggle-fit" class="px-3 py-1.5 rounded-lg bg-card border border-ash text-bone hover:border-gold">Encuadre: Contain</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-2 border-t border-ash">
+        <button type="button" data-close-modal="product-editor-modal" class="px-5 py-2.5 rounded-xl bg-card border border-ash text-sm font-medium text-muted hover:text-bone">
+          Cancelar
+        </button>
+        <button type="submit" class="px-6 py-2.5 rounded-xl bg-crimson hover:bg-crimsonBright text-sm font-semibold text-bone shadow-crimsonGlow">
+          Guardar Producto
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- =========================================================
+       MODAL DE CONFIRMACIÓN GENÉRICO (SIN confirm() NATIVO)
+  ========================================================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-surface border border-crimson/50 rounded-2xl p-6 shadow-2xl space-y-4">
+      <h3 id="confirm-modal-title" class="font-display text-xl text-bone">Confirmar acción</h3>
+      <p id="confirm-modal-text" class="text-sm text-muted"></p>
+      <div class="flex justify-end gap-2.5">
+        <button type="button" id="confirm-modal-cancel" class="px-4 py-2 rounded-xl bg-card border border-ash text-sm text-muted hover:text-bone">Cancelar</button>
+        <button type="button" id="confirm-modal-ok" class="px-4 py-2 rounded-xl bg-crimson hover:bg-crimsonBright text-sm font-semibold text-bone">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       LÓGICA DE LA APLICACIÓN + FIREBASE FIRESTORE / FALLBACK
+  ========================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* ---------------------------------------------------------
+       1. ARTE SVG PERSONALIZADO (Diablos de Píllaro · 100% Negro)
+    --------------------------------------------------------- */
+    function makeGarmentDataUrl(type, motif) {
+      const isHoodie = type === 'hoodie';
+      const accent =
+        motif === 'ancestral' ? { main: '#F4F1EA', sub: '#D4AF37', eye: '#DC2626', extra: '#16A34A' } :
+        motif === 'gallo'     ? { main: '#DC2626', sub: '#EAB308', eye: '#22C55E', extra: '#F4F1EA' } :
+                                { main: '#D4AF37', sub: '#B91C1C', eye: '#FACC15', extra: '#22C55E' };
+
+      const garmentPath = isHoodie
+        ? `<path d="M135 90 Q175 55 215 90 L265 110 L292 215 L252 225 L240 165 L240 340 L110 340 L110 165 L98 225 L58 215 L85 110 Z" fill="#111111" stroke="#2D2D2D" stroke-width="2.5"/>
+           <path d="M142 90 Q175 115 208 90 Q195 135 175 138 Q155 135 142 90Z" fill="#0B0B0B" stroke="#2A2A2A" stroke-width="2"/>
+           <line x1="163" y1="128" x2="160" y2="175" stroke="#A1A1AA" stroke-width="2"/>
+           <line x1="187" y1="128" x2="190" y2="175" stroke="#A1A1AA" stroke-width="2"/>`
+        : `<path d="M130 95 Q175 115 220 95 L278 122 L298 188 L254 202 L240 158 L240 340 L110 340 L110 158 L96 202 L52 188 L72 122 Z" fill="#111111" stroke="#2D2D2D" stroke-width="2.5"/>
+           <path d="M135 95 Q175 118 215 95" fill="none" stroke="#333333" stroke-width="3"/>`;
+
+      const centerArtwork =
+        motif === 'ancestral'
+          ? `<g transform="translate(175,232)">
+               <path d="M-28 -30 Q-58 -55 -48 -78 Q-36 -58 -16 -38" stroke="#C8B28E" stroke-width="5" fill="none" stroke-linecap="round"/>
+               <path d="M28 -30 Q58 -55 48 -78 Q36 -58 16 -38" stroke="#C8B28E" stroke-width="5" fill="none" stroke-linecap="round"/>
+               <path d="M-30 -18 L0 -32 L30 -18 L24 22 L0 36 L-24 22 Z" fill="#090909" stroke="${accent.sub}" stroke-width="2"/>
+               <circle cx="-11" cy="-2" r="5" fill="${accent.eye}"/>
+               <circle cx="11" cy="-2" r="5" fill="${accent.eye}"/>
+               <path d="M-15 16 Q0 28 15 16" stroke="${accent.main}" stroke-width="2.5" fill="none"/>
+               <path d="M-10 18 L-6 28 M10 18 L6 28" stroke="#F4F1EA" stroke-width="3" stroke-linecap="round"/>
+               <circle cx="0" cy="-16" r="2.2" fill="${accent.extra}"/>
+               <circle cx="-18" cy="-12" r="2" fill="${accent.sub}"/>
+               <circle cx="18" cy="-12" r="2" fill="${accent.sub}"/>
+             </g>`
+          : motif === 'gallo'
+          ? `<g transform="translate(175,232)">
+               <path d="M-32 -28 Q-60 -52 -52 -74 Q-32 -54 -18 -34" stroke="#D4AF37" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+               <path d="M32 -28 Q60 -52 52 -74 Q32 -54 18 -34" stroke="#D4AF37" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+               <path d="M-30 -16 L0 -30 L30 -16 L24 22 L0 34 L-24 22 Z" fill="#7F1D1D" stroke="${accent.sub}" stroke-width="2"/>
+               <circle cx="0" cy="-42" r="9" fill="#F4F1EA"/>
+               <path d="M-5 -51 Q0 -62 5 -51" fill="#DC2626"/>
+               <circle cx="-11" cy="-2" r="4.5" fill="${accent.eye}"/>
+               <circle cx="11" cy="-2" r="4.5" fill="${accent.eye}"/>
+               <path d="M-14 14 Q0 26 14 14" stroke="#F4F1EA" stroke-width="2.5" fill="none"/>
+             </g>`
+          : `<g transform="translate(175,232)">
+               <path d="M-30 -28 Q-58 -52 -46 -75 Q-30 -55 -16 -36" stroke="#D4AF37" stroke-width="5" fill="none" stroke-linecap="round"/>
+               <path d="M30 -28 Q58 -52 46 -75 Q30 -55 16 -36" stroke="#D4AF37" stroke-width="5" fill="none" stroke-linecap="round"/>
+               <path d="M-30 -16 L0 -32 L30 -16 L25 22 L0 38 L-25 22 Z" fill="#991B1B" stroke="#D4AF37" stroke-width="2.2"/>
+               <path d="M0 -34 Q6 -46 0 -54" stroke="#22C55E" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+               <circle cx="-11" cy="-2" r="4.8" fill="#FACC15"/>
+               <circle cx="11" cy="-2" r="4.8" fill="#FACC15"/>
+               <path d="M-12 16 L-7 29 M12 16 L7 29" stroke="#F4F1EA" stroke-width="3.2" stroke-linecap="round"/>
+             </g>`;
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 420" width="350" height="420">
+        <defs>
+          <radialGradient id="g" cx="50%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="#221111"/>
+            <stop offset="100%" stop-color="#050505"/>
+          </radialGradient>
+        </defs>
+        <rect width="350" height="420" fill="url(#g)"/>
+        ${garmentPath}
+        <text x="175" y="168" fill="#F4F1EA" font-size="11" font-family="serif" font-weight="700" text-anchor="middle" letter-spacing="2">DIABLOS</text>
+        <text x="175" y="182" fill="#D4AF37" font-size="8.5" font-family="serif" font-weight="700" text-anchor="middle" letter-spacing="2.2">DE PÍLLARO</text>
+        ${centerArtwork}
+        <text x="175" y="388" fill="#71717A" font-size="9" font-family="sans-serif" text-anchor="middle" letter-spacing="1.5">VISTA PREVIA · REEMPLAZABLE EN ADMIN</text>
+      </svg>`;
+
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    /* ---------------------------------------------------------
+       2. DATOS DEMO INICIALES
+    --------------------------------------------------------- */
+    const DEFAULT_SETTINGS = {
+      storeName: 'CLOTHING STUDIO',
+      collectionSubtitle: 'Diablos de Píllaro',
+      heroTitle: 'DIABLOS DE PÍLLARO',
+      heroSubtitle: 'Drop Exclusivo · Prendas 100% en Color Negro · Estampado DTF Alta Definición. Arte gótico ancestral inspirado en la Diablada Pillareña.',
+      whatsappNumber: '593987654321',
+      shippingMode: 'coordinate',
+      shippingCost: 4.5,
+      adminPin: '09082026',
+    };
+
+    function getDemoProducts() {
+      return [
+        {
+          id: 'dp-hoodie-ancestral',
+          name: 'Hoodie Oversize "Máscara Ancestral"',
+          category: 'Hoodies Oversize',
+          price: 42.0,
+          oldPrice: 48.0,
+          stock: 12,
+          status: 'En Stock',
+          badge: 'Drop Exclusivo',
+          color: 'Negro',
+          sizes: ['S', 'M', 'L', 'XL'],
+          description: 'Hoodie de corte amplio streetwear en algodón pesado color negro con estampado frontal/posterior de la máscara ancestral diabólica con cornamenta clásica.',
+          specs: 'Algodón perchado 320g · Estampado DTF Alta Definición · Prenda 100% Negra',
+          images: [makeGarmentDataUrl('hoodie', 'ancestral')],
+          createdAt: Date.now() - 6000,
+        },
+        {
+          id: 'dp-hoodie-gallo',
+          name: 'Hoodie Oversize "Gallo de Píllaro"',
+          category: 'Edición Limitada',
+          price: 45.0,
+          oldPrice: 52.0,
+          stock: 6,
+          status: 'Últimas unidades',
+          badge: 'Edición Limitada',
+          color: 'Negro',
+          sizes: ['S', 'M', 'L', 'XL'],
+          description: 'Diseño de alto contraste sobre hoodie negro: máscara diabólica multicolor coronada por gallo esqueleto entre humo gótico.',
+          specs: 'Algodón perchado 320g · Estampado DTF Alta Definición · Prenda 100% Negra',
+          images: [makeGarmentDataUrl('hoodie', 'gallo')],
+          createdAt: Date.now() - 5000,
+        },
+        {
+          id: 'dp-hoodie-carmesi',
+          name: 'Hoodie Oversize "Carmesí Imperial"',
+          category: 'Hoodies Oversize',
+          price: 45.0,
+          oldPrice: null,
+          stock: 9,
+          status: 'En Stock',
+          badge: 'Más Vendido',
+          color: 'Negro',
+          sizes: ['S', 'M', 'L', 'XL'],
+          description: 'Hoodie negro con máscara roja carmesí y dorado bruñido, detalles de serpiente en la frente y tipografía gótica.',
+          specs: 'Algodón perchado 320g · Estampado DTF Alta Definición · Prenda 100% Negra',
+          images: [makeGarmentDataUrl('hoodie', 'carmesi')],
+          createdAt: Date.now() - 4000,
+        },
+        {
+          id: 'dp-tee-ancestral',
+          name: 'Camiseta Oversize "Máscara Ancestral"',
+          category: 'Camisetas Oversize',
+          price: 24.0,
+          oldPrice: null,
+          stock: 18,
+          status: 'En Stock',
+          badge: 'Nuevo',
+          color: 'Negro',
+          sizes: ['S', 'M', 'L', 'XL'],
+          description: 'Camiseta oversize de caída pesada en color negro con el emblemático diseño de Máscara Ancestral en DTF nítido.',
+          specs: 'Algodón 240g · Cuello grueso ribbed · Estampado DTF Alta Definición',
+          images: [makeGarmentDataUrl('tee', 'ancestral')],
+          createdAt: Date.now() - 3000,
+        },
+        {
+          id: 'dp-tee-gallo',
+          name: 'Camiseta Oversize "Gallo de Píllaro"',
+          category: 'Camisetas Oversize',
+          price: 25.0,
+          oldPrice: 29.0,
+          stock: 10,
+          status: 'En Stock',
+          badge: '',
+          color: 'Negro',
+          sizes: ['S', 'M', 'L', 'XL'],
+          description: 'Camiseta streetwear 100% negra con el arte multicolor del Gallo de Píllaro y tipografía gótica envejecida.',
+          specs: 'Algodón 240g · Corte box oversize · Estampado DTF Alta Definición',
+          images: [makeGarmentDataUrl('tee', 'gallo')],
+          createdAt: Date.now() - 2000,
+        },
+        {
+          id: 'dp-tee-carmesi',
+          name: 'Camiseta Oversize "Carmesí Imperial"',
+          category: 'Edición Limitada',
+          price: 25.0,
+          oldPrice: null,
+          stock: 4,
+          status: 'Últimas unidades',
+          badge: 'Drop Exclusivo',
+          color: 'Negro',
+          sizes: ['S', 'M', 'L', 'XL'],
+          description: 'Edición limitada en camiseta negra de alto gramaje con arte de máscara carmesí, oro bruñido y serpiente.',
+          specs: 'Algodón 240g · Estampado DTF Alta Definición · Prenda 100% Negra',
+          images: [makeGarmentDataUrl('tee', 'carmesi')],
+          createdAt: Date.now() - 1000,
+        },
+      ];
+    }
+
+    /* ---------------------------------------------------------
+       3. ESTADO GLOBAL Y UTILIDADES
+    --------------------------------------------------------- */
+    const state = {
+      settings: { ...DEFAULT_SETTINGS },
+      products: [],
+      orders: [],
+      cart: [],
+      selectedCategory: 'Todos',
+      searchQuery: '',
+      sortBy: 'featured',
+      isAdmin: false,
+      firebaseReady: false,
+      editingPhotos: [],
+      selectedPhotoIdx: -1,
+      photoAdjust: { brightness: 100, contrast: 100, rotate: 0, fit: 'contain' },
+      confirmCallback: null,
+      lastOrderPdf: null,
+      lastPdfBlobUrl: null,
+      lastPdfDataUrl: null,
+      lastWaUrl: '',
+    };
+
+    const LOCAL_KEYS = {
+      settings: 'dp_settings_v1',
+      products: 'dp_products_v1',
+      orders: 'dp_orders_v1',
+      cart: 'dp_cart_v1',
+    };
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(LOCAL_KEYS.settings, JSON.stringify(state.settings));
+        localStorage.setItem(LOCAL_KEYS.products, JSON.stringify(state.products));
+        localStorage.setItem(LOCAL_KEYS.orders, JSON.stringify(state.orders));
+        localStorage.setItem(LOCAL_KEYS.cart, JSON.stringify(state.cart));
+      } catch (e) {
+        console.warn('No se pudo guardar localmente:', e);
+      }
+    }
+
+    function loadLocal() {
+      try {
+        const s = JSON.parse(localStorage.getItem(LOCAL_KEYS.settings));
+        const p = JSON.parse(localStorage.getItem(LOCAL_KEYS.products));
+        const o = JSON.parse(localStorage.getItem(LOCAL_KEYS.orders));
+        const c = JSON.parse(localStorage.getItem(LOCAL_KEYS.cart));
+        if (s) state.settings = { ...DEFAULT_SETTINGS, ...s };
+        if (Array.isArray(p) && p.length) state.products = p;
+        else state.products = getDemoProducts();
+        if (Array.isArray(o)) state.orders = o;
+        if (Array.isArray(c)) state.cart = c;
+      } catch {
+        state.products = getDemoProducts();
+      }
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const color =
+        type === 'error' ? 'border-crimson text-crimsonBright' :
+        type === 'info' ? 'border-gold text-gold' :
+        'border-emerald-500/60 text-emerald-400';
+      el.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl bg-surface border ${color} shadow-2xl text-sm font-medium flex items-center gap-2.5`;
+      el.innerHTML = `<span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function sanitizePhone(val) {
+      let digits = String(val || '').replace(/\D+/g, '');
+      // Si es número celular de Ecuador de 10 dígitos que inicia con 09, convertir a formato internacional 593...
+      if (digits.length === 10 && digits.startsWith('09')) {
+        digits = '593' + digits.slice(1);
+      }
+      return digits;
+    }
+
+    function money(n) {
+      return `$${Number(n || 0).toFixed(2)}`;
+    }
+
+    function openConfirmModal(title, text, onConfirm) {
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-text').textContent = text;
+      state.confirmCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    /* ---------------------------------------------------------
+       8.1 GENERACIÓN AUTOMÁTICA DE COMPROBANTE PDF (jsPDF + RESPALDO NATIVO 1.4)
+    --------------------------------------------------------- */
+    function getJsPDF() {
+      return (window.jspdf && window.jspdf.jsPDF) || window.jsPDF || null;
+    }
+
+    function loadScriptWithTimeout(url, timeoutMs = 4500) {
+      return new Promise((resolve) => {
+        const s = document.createElement('script');
+        s.src = url;
+        s.async = true;
+        let done = false;
+        const finish = (ok) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          resolve(ok);
+        };
+        const timer = setTimeout(() => finish(false), timeoutMs);
+        s.onload = () => finish(true);
+        s.onerror = () => finish(false);
+        document.head.appendChild(s);
+      });
+    }
+
+    async function ensureJsPDF() {
+      let ctor = getJsPDF();
+      if (ctor) return ctor;
+      const cdns = [
+        'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+        'https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js',
+      ];
+      for (const url of cdns) {
+        await loadScriptWithTimeout(url);
+        ctor = getJsPDF();
+        if (ctor) return ctor;
+      }
+      return null;
+    }
+
+    function safeImageToJpegDataUrl(src, imgEl = null) {
+      return new Promise((resolve) => {
+        try {
+          if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+            const canvas = document.createElement('canvas');
+            const max = 220;
+            const scale = Math.min(1, max / Math.max(imgEl.naturalWidth, imgEl.naturalHeight));
+            canvas.width = Math.max(1, Math.round(imgEl.naturalWidth * scale));
+            canvas.height = Math.max(1, Math.round(imgEl.naturalHeight * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#0d0d0d';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(imgEl, 0, 0, canvas.width, canvas.height);
+            return resolve(canvas.toDataURL('image/jpeg', 0.85));
+          }
+        } catch {
+          // Continuar con carga controlada
+        }
+
+        if (!src || typeof src !== 'string') return resolve(null);
+
+        const img = new Image();
+        if (!src.startsWith('data:')) {
+          img.crossOrigin = 'anonymous';
+        }
+        const timer = setTimeout(() => resolve(null), 2000);
+        img.onload = () => {
+          clearTimeout(timer);
+          try {
+            const canvas = document.createElement('canvas');
+            const max = 220;
+            const nw = img.naturalWidth || img.width || 220;
+            const nh = img.naturalHeight || img.height || 220;
+            const scale = Math.min(1, max / Math.max(nw, nh));
+            canvas.width = Math.max(1, Math.round(nw * scale));
+            canvas.height = Math.max(1, Math.round(nh * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#0d0d0d';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.85));
+          } catch {
+            resolve(null);
+          }
+        };
+        img.onerror = () => {
+          clearTimeout(timer);
+          resolve(null);
+        };
+        img.src = src;
+      });
+    }
+
+    function escapePdfText(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^\x20-\x7E]/g, ' ')
+        .replace(/\\/g, '\\\\')
+        .replace(/\(/g, '\\(')
+        .replace(/\)/g, '\\)');
+    }
+
+    // Generador PDF 1.4 nativo de respaldo en JavaScript puro (sin librerías externas)
+    function buildNativePdfBlob(orderData) {
+      const lines = [
+        'DIABLOS DE PILLARO - CLOTHING STUDIO',
+        'COMPROBANTE DE PEDIDO (COLOR UNICO: NEGRO)',
+        `Folio: ${orderData.orderId}   Fecha: ${new Date(orderData.createdAt).toLocaleString('es-EC')}`,
+        `WhatsApp tienda: +${orderData.waNumber}`,
+        '----------------------------------------------------------------------',
+        `Cliente: ${orderData.customerName || '-'}`,
+        `Ciudad / Canton: ${orderData.city || '-'}`,
+      ];
+      if (orderData.address) lines.push(`Direccion: ${orderData.address}`);
+      if (orderData.note) lines.push(`Notas: ${orderData.note}`);
+      lines.push('----------------------------------------------------------------------');
+      lines.push('PRODUCTO | TALLA | COLOR | CANT. | P. UNIT. | SUBTOTAL');
+      lines.push('----------------------------------------------------------------------');
+      for (const item of orderData.items) {
+        const nm = String(item.name || 'Prenda').slice(0, 28);
+        lines.push(`${nm} | ${item.size || 'M'} | Negro | ${item.qty} | ${money(item.price)} | ${money(item.price * item.qty)}`);
+      }
+      lines.push('----------------------------------------------------------------------');
+      lines.push(`Subtotal: ${money(orderData.subtotal)}`);
+      lines.push(`Envio: ${orderData.shippingLabel}`);
+      lines.push(`TOTAL DEL PEDIDO: ${money(orderData.total)}`);
+      lines.push('----------------------------------------------------------------------');
+      lines.push(`Adjunta este PDF (${orderData.fileName}) al chat de WhatsApp.`);
+
+      let stream = 'BT\n/F1 10 Tf\n14 TL\n42 800 Td\n';
+      for (const line of lines) {
+        stream += `(${escapePdfText(line)}) Tj T*\n`;
+      }
+      stream += 'ET';
+
+      const objects = [
+        '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n',
+        '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n',
+        '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n',
+        `4 0 obj << /Length ${stream.length} >> stream\n${stream}\nendstream endobj\n`,
+        '5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Courier >> endobj\n',
+      ];
+
+      let pdf = '%PDF-1.4\n';
+      const offsets = [0];
+      for (const obj of objects) {
+        offsets.push(pdf.length);
+        pdf += obj;
+      }
+      const xrefPos = pdf.length;
+      pdf += `xref\n0 ${objects.length + 1}\n`;
+      pdf += '0000000000 65535 f \n';
+      for (let i = 1; i < offsets.length; i++) {
+        pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+      }
+      pdf += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+
+      return new Blob([pdf], { type: 'application/pdf' });
+    }
+
+    function drawFallbackBox(doc, x, y, size) {
+      doc.setFillColor(12, 12, 12);
+      doc.roundedRect(x, y, size, size, 1.5, 1.5, 'F');
+      doc.setTextColor(212, 175, 55);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(6.5);
+      doc.text('NEGRO', x + size / 2, y + size / 2 + 2.2, { align: 'center' });
+    }
+
+    async function generateOrderPDF(orderData) {
+      const jsPDFClass = await ensureJsPDF();
+
+      if (!jsPDFClass) {
+        // Respaldo binario PDF 1.4 puro si los CDNs fallan
+        const blob = buildNativePdfBlob(orderData);
+        return { blob, engine: 'native' };
+      }
+
+      const doc = new jsPDFClass({ orientation: 'p', unit: 'mm', format: 'a4' });
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const margin = 14;
+      const contentW = pageW - margin * 2;
+      let y = 0;
+
+      // Encabezado oscuro estilizado
+      doc.setFillColor(5, 5, 5);
+      doc.rect(0, 0, pageW, 38, 'F');
+      doc.setFillColor(185, 28, 28);
+      doc.rect(0, 38, pageW, 1.5, 'F');
+
+      doc.setTextColor(244, 241, 234);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(20);
+      doc.text(String(orderData.heroTitle || 'DIABLOS DE PÍLLARO').toUpperCase(), margin, 16);
+
+      doc.setTextColor(212, 175, 55);
+      doc.setFontSize(9.5);
+      doc.text(String(orderData.storeName || 'CLOTHING STUDIO').toUpperCase() + '  ·  COMPROBANTE DE PEDIDO', margin, 23);
+
+      doc.setTextColor(180, 180, 185);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.text(`WhatsApp tienda: +${orderData.waNumber}`, margin, 31);
+
+      // Folio y fecha a la derecha
+      doc.setTextColor(244, 241, 234);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.text(orderData.orderId, pageW - margin, 16, { align: 'right' });
+      doc.setTextColor(180, 180, 185);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.text(new Date(orderData.createdAt).toLocaleString('es-EC'), pageW - margin, 23, { align: 'right' });
+      doc.setTextColor(212, 175, 55);
+      doc.text('Color único: Negro', pageW - margin, 31, { align: 'right' });
+
+      y = 48;
+
+      const clientLines = [
+        orderData.customerName ? `Cliente: ${orderData.customerName}` : null,
+        orderData.city ? `Ciudad / Cantón: ${orderData.city}` : null,
+        orderData.address ? `Dirección: ${orderData.address}` : null,
+        orderData.note ? `Notas: ${orderData.note}` : null,
+      ].filter(Boolean);
+
+      if (clientLines.length) {
+        const boxH = 12 + clientLines.length * 5.2;
+        doc.setFillColor(20, 20, 20);
+        doc.setDrawColor(50, 50, 50);
+        doc.roundedRect(margin, y, contentW, boxH, 2.5, 2.5, 'FD');
+
+        doc.setTextColor(212, 175, 55);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.text('DATOS DEL CLIENTE', margin + 5, y + 6.5);
+
+        doc.setTextColor(244, 241, 234);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        let cy = y + 12.5;
+        for (const line of clientLines) {
+          doc.text(line, margin + 5, cy);
+          cy += 5.2;
+        }
+        y += boxH + 8;
+      }
+
+      doc.setFillColor(13, 13, 13);
+      doc.rect(margin, y, contentW, 8, 'F');
+      doc.setTextColor(212, 175, 55);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.text('PRODUCTO', margin + 3, y + 5.5);
+      doc.text('TALLA', margin + 106, y + 5.5, { align: 'center' });
+      doc.text('CANT.', margin + 124, y + 5.5, { align: 'center' });
+      doc.text('P. UNIT.', margin + 148, y + 5.5, { align: 'right' });
+      doc.text('SUBTOTAL', pageW - margin - 3, y + 5.5, { align: 'right' });
+      y += 11;
+
+      const drawFooter = () => {
+        const fy = pageH - 12;
+        doc.setDrawColor(60, 60, 60);
+        doc.line(margin, fy - 4, pageW - margin, fy - 4);
+        doc.setTextColor(120, 120, 125);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.5);
+        doc.text(
+          `Adjunta este comprobante en el chat de WhatsApp de la tienda  ·  Archivo: ${orderData.fileName}`,
+          pageW / 2,
+          fy + 1,
+          { align: 'center' }
+        );
+      };
+
+      for (const item of orderData.items) {
+        const rowH = 26;
+        if (y + rowH > pageH - 34) {
+          drawFooter();
+          doc.addPage();
+          y = 18;
+        }
+
+        doc.setFillColor(248, 248, 248);
+        doc.setDrawColor(225, 225, 225);
+        doc.roundedRect(margin, y, contentW, rowH - 2, 2, 2, 'FD');
+
+        const imgX = margin + 2.5;
+        const imgY = y + 2;
+        const imgSize = 20;
+        const imgData = await safeImageToJpegDataUrl(item.image, null);
+
+        if (imgData) {
+          try {
+            doc.addImage(imgData, 'JPEG', imgX, imgY, imgSize, imgSize);
+          } catch {
+            drawFallbackBox(doc, imgX, imgY, imgSize);
+          }
+        } else {
+          drawFallbackBox(doc, imgX, imgY, imgSize);
+        }
+
+        doc.setTextColor(15, 15, 15);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        const nameLines = doc.splitTextToSize(item.name || 'Prenda', 74);
+        doc.text(nameLines.slice(0, 2), margin + 26, y + 9);
+
+        doc.setTextColor(80, 80, 85);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.text('Color: Negro (único)', margin + 26, y + 19.5);
+
+        doc.setTextColor(15, 15, 15);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.text(String(item.size || 'M'), margin + 106, y + 13, { align: 'center' });
+        doc.text(String(item.qty || 1), margin + 124, y + 13, { align: 'center' });
+
+        doc.setFont('helvetica', 'normal');
+        doc.text(money(item.price), margin + 148, y + 13, { align: 'right' });
+
+        doc.setFont('helvetica', 'bold');
+        doc.text(money(item.price * item.qty), pageW - margin - 3, y + 13, { align: 'right' });
+
+        y += rowH;
+      }
+
+      if (y + 32 > pageH - 18) {
+        drawFooter();
+        doc.addPage();
+        y = 20;
+      }
+
+      y += 4;
+      const totW = 78;
+      const totX = pageW - margin - totW;
+      doc.setFillColor(13, 13, 13);
+      doc.roundedRect(totX, y, totW, 28, 2.5, 2.5, 'F');
+
+      doc.setTextColor(190, 190, 195);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.text('Subtotal:', totX + 6, y + 8);
+      doc.setTextColor(244, 241, 234);
+      doc.text(money(orderData.subtotal), pageW - margin - 6, y + 8, { align: 'right' });
+
+      doc.setTextColor(190, 190, 195);
+      doc.text('Envío:', totX + 6, y + 14.5);
+      doc.setTextColor(244, 241, 234);
+      doc.text(orderData.shippingLabel, pageW - margin - 6, y + 14.5, { align: 'right' });
+
+      doc.setDrawColor(60, 60, 60);
+      doc.line(totX + 6, y + 18, pageW - margin - 6, y + 18);
+
+      doc.setTextColor(212, 175, 55);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11.5);
+      doc.text('TOTAL:', totX + 6, y + 24);
+      doc.text(money(orderData.total), pageW - margin - 6, y + 24, { align: 'right' });
+
+      drawFooter();
+
+      const rawBlob = doc.output('blob');
+      const blob = new Blob([rawBlob], { type: 'application/pdf' });
+      let dataUrl = null;
+      try {
+        const candidate = doc.output('datauristring');
+        if (candidate && candidate.length < 400000) dataUrl = candidate;
+      } catch {
+        dataUrl = null;
+      }
+      return { blob, dataUrl, engine: 'jspdf' };
+    }
+
+    function triggerSingleDownload(blobUrl, fileName) {
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = fileName;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 200);
+    }
+
+    function buildHtmlReceipt(orderData) {
+      const rows = orderData.items.map((item) => `
+        <tr class="border-b border-neutral-200">
+          <td class="py-2 pr-2">
+            <div class="flex items-center gap-2.5">
+              <img src="${item.image}" alt="" class="w-10 h-10 object-cover rounded bg-neutral-900 border border-neutral-300" />
+              <div>
+                <div class="font-bold text-xs">${item.name}</div>
+                <div class="text-[11px] text-neutral-500">Color: Negro (único)</div>
+              </div>
+            </div>
+          </td>
+          <td class="py-2 text-center text-xs font-bold">${item.size}</td>
+          <td class="py-2 text-center text-xs">${item.qty}</td>
+          <td class="py-2 text-right text-xs">${money(item.price)}</td>
+          <td class="py-2 text-right text-xs font-bold">${money(item.price * item.qty)}</td>
+        </tr>`).join('');
+
+      return `
+        <div class="max-w-2xl mx-auto font-sans">
+          <div class="bg-neutral-950 text-white p-5 rounded-t-xl border-b-4 border-red-700 flex justify-between items-start gap-4">
+            <div>
+              <h2 class="text-xl font-bold tracking-wide">${orderData.heroTitle}</h2>
+              <p class="text-xs text-amber-400 uppercase tracking-widest mt-0.5">${orderData.storeName} · Comprobante de Pedido</p>
+              <p class="text-xs text-neutral-300 mt-1">WhatsApp: +${orderData.waNumber}</p>
+            </div>
+            <div class="text-right">
+              <div class="font-bold text-base">${orderData.orderId}</div>
+              <div class="text-xs text-neutral-300">${new Date(orderData.createdAt).toLocaleString('es-EC')}</div>
+              <div class="text-xs text-amber-400 mt-1">Color único: Negro</div>
+            </div>
+          </div>
+          <div class="p-4 bg-neutral-100 text-xs space-y-1">
+            <div><strong>Cliente:</strong> ${orderData.customerName}</div>
+            <div><strong>Ciudad / Cantón:</strong> ${orderData.city}</div>
+            ${orderData.address ? `<div><strong>Dirección:</strong> ${orderData.address}</div>` : ''}
+            ${orderData.note ? `<div><strong>Notas:</strong> ${orderData.note}</div>` : ''}
+          </div>
+          <table class="w-full text-left mt-3">
+            <thead>
+              <tr class="bg-neutral-900 text-amber-400 text-[11px] uppercase">
+                <th class="p-2">Producto</th>
+                <th class="p-2 text-center">Talla</th>
+                <th class="p-2 text-center">Cant.</th>
+                <th class="p-2 text-right">P. Unit.</th>
+                <th class="p-2 text-right">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div class="mt-4 flex justify-end">
+            <div class="w-60 bg-neutral-950 text-white p-4 rounded-xl text-xs space-y-1.5">
+              <div class="flex justify-between"><span>Subtotal:</span><span>${money(orderData.subtotal)}</span></div>
+              <div class="flex justify-between"><span>Envío:</span><span>${orderData.shippingLabel}</span></div>
+              <div class="border-t border-neutral-700 pt-2 flex justify-between text-amber-400 font-bold text-sm">
+                <span>TOTAL:</span><span>${money(orderData.total)}</span>
+              </div>
+            </div>
+          </div>
+          <p class="mt-6 text-center text-[11px] text-neutral-500">Adjunta este comprobante (${orderData.fileName}) al chat de WhatsApp de la tienda.</p>
+        </div>`;
+    }
+
+    /* ---------------------------------------------------------
+       4. SINCRONIZACIÓN FIREBASE FIRESTORE (CON RESPALDO LOCAL)
+    --------------------------------------------------------- */
+    let db = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'diablos-pillaro-store';
+
+    async function initCloudSync() {
+      const dot = document.getElementById('sync-status-dot');
+      const text = document.getElementById('sync-status-text');
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          throw new Error('Firebase config not provided');
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        state.firebaseReady = true;
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = 'Sincronizado en la nube';
+
+        // Escuchar configuración
+        onSnapshot(
+          doc(db, 'artifacts', appId, 'public', 'data', 'config', 'store'),
+          (snap) => {
+            if (snap.exists()) {
+              state.settings = { ...DEFAULT_SETTINGS, ...snap.data() };
+              saveLocal();
+              renderSettingsUI();
+              renderCart();
+            }
+          },
+          (err) => console.warn('Firestore config err:', err)
+        );
+
+        // Escuchar productos
+        onSnapshot(
+          collection(db, 'artifacts', appId, 'public', 'data', 'products'),
+          (snap) => {
+            const list = [];
+            snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+            if (list.length > 0) {
+              state.products = list;
+              saveLocal();
+              renderCatalog();
+              renderAdminProducts();
+            }
+          },
+          (err) => console.warn('Firestore products err:', err)
+        );
+
+        // Escuchar pedidos
+        onSnapshot(
+          collection(db, 'artifacts', appId, 'public', 'data', 'orders'),
+          (snap) => {
+            const list = [];
+            snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+            list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            state.orders = list;
+            saveLocal();
+            renderAdminOrders();
+          },
+          (err) => console.warn('Firestore orders err:', err)
+        );
+      } catch (e) {
+        state.firebaseReady = false;
+        dot.className = 'w-2 h-2 rounded-full bg-gold';
+        text.textContent = 'Modo local activo (guardado en este navegador)';
+      }
+    }
+
+    async function persistProduct(prod) {
+      saveLocal();
+      if (state.firebaseReady && db) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'products', prod.id), prod);
+          showToast('Guardado en la nube');
+          return;
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+      showToast('Guardado localmente');
+    }
+
+    async function removeProductCloud(id) {
+      saveLocal();
+      if (state.firebaseReady && db) {
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'products', id));
+          showToast('Eliminado de la nube');
+          return;
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+      showToast('Eliminado localmente');
+    }
+
+    async function persistSettings() {
+      saveLocal();
+      if (state.firebaseReady && db) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'config', 'store'), state.settings);
+          showToast('Configuración guardada en la nube');
+          return;
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+      showToast('Configuración guardada localmente');
+    }
+
+    async function persistOrder(order) {
+      saveLocal();
+      if (state.firebaseReady && db) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', order.id), order);
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+    }
+
+    async function removeOrderCloud(id) {
+      saveLocal();
+      if (state.firebaseReady && db) {
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', id));
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+    }
+
+    /* ---------------------------------------------------------
+       5. RENDERIZADO DE CONFIGURACIÓN Y HERO
+    --------------------------------------------------------- */
+    function renderSettingsUI() {
+      document.getElementById('nav-store-name').textContent = state.settings.storeName;
+      document.getElementById('nav-collection-subtitle').textContent = state.settings.collectionSubtitle;
+      document.getElementById('hero-title').textContent = state.settings.heroTitle;
+      document.getElementById('hero-subtitle').textContent = state.settings.heroSubtitle;
+
+      const waDigits = sanitizePhone(state.settings.whatsappNumber);
+      document.getElementById('checkout-wa-display').textContent = waDigits ? `+${waDigits}` : 'No configurado';
+      document.getElementById('setting-whatsapp').value = waDigits;
+      document.getElementById('wa-preview-link').textContent = `https://wa.me/${waDigits}`;
+      document.getElementById('setting-store-name').value = state.settings.storeName;
+      document.getElementById('setting-subtitle').value = state.settings.collectionSubtitle;
+      document.getElementById('setting-hero-title').value = state.settings.heroTitle;
+      document.getElementById('setting-hero-subtitle').value = state.settings.heroSubtitle;
+      document.getElementById('setting-shipping-mode').value = state.settings.shippingMode;
+      document.getElementById('setting-shipping-cost').value = state.settings.shippingCost;
+      document.getElementById('setting-admin-pin').value = state.settings.adminPin;
+
+      const heroImg = document.getElementById('hero-artwork-slot');
+      heroImg.innerHTML = `<img src="${makeGarmentDataUrl('hoodie', 'ancestral')}" alt="Diablos de Píllaro Hoodie Negro" class="w-full h-full object-contain rounded-lg" />`;
+    }
+
+    /* ---------------------------------------------------------
+       6. RENDERIZADO DEL CATÁLOGO PÚBLICO
+    --------------------------------------------------------- */
+    const CATEGORIES = ['Todos', 'Hoodies Oversize', 'Camisetas Oversize', 'Edición Limitada'];
+
+    function renderCategoryTabs() {
+      const container = document.getElementById('catalog-category-tabs');
+      container.innerHTML = CATEGORIES.map((cat) => {
+        const active = state.selectedCategory === cat;
+        return `<button type="button" data-cat-tab="${cat}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+          active
+            ? 'bg-crimson text-bone shadow-crimsonGlow border border-crimsonBright'
+            : 'bg-card text-muted hover:text-bone border border-ash hover:border-gold/40'
+        }">${cat}</button>`;
+      }).join('');
+
+      container.querySelectorAll('[data-cat-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedCategory = btn.dataset.catTab;
+          renderCategoryTabs();
+          renderCatalog();
+        });
+      });
+    }
+
+    function getFilteredProducts() {
+      const q = state.searchQuery.trim().toLowerCase();
+      let list = state.products.filter((p) => {
+        const matchCat = state.selectedCategory === 'Todos' || p.category === state.selectedCategory;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      if (state.sortBy === 'price_asc') list.sort((a, b) => a.price - b.price);
+      else if (state.sortBy === 'price_desc') list.sort((a, b) => b.price - a.price);
+      else if (state.sortBy === 'newest') list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      return list;
+    }
+
+    function renderCatalog() {
+      renderCategoryTabs();
+      const grid = document.getElementById('catalog-grid');
+      const empty = document.getElementById('catalog-empty');
+      const items = getFilteredProducts();
+
+      if (!items.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = items.map((p) => {
+        const img = (p.images && p.images[0]) || makeGarmentDataUrl('hoodie', 'ancestral');
+        const isOut = p.status === 'Agotado' || Number(p.stock) <= 0;
+        const statusColor = isOut
+          ? 'bg-zinc-800 text-muted border-ash'
+          : p.status === 'Últimas unidades'
+          ? 'bg-amber-950/80 text-gold border-gold/40'
+          : 'bg-emerald-950/80 text-emerald-400 border-emerald-500/40';
+        const sizes = (p.sizes && p.sizes.length ? p.sizes : ['S', 'M', 'L', 'XL']);
+
+        return `
+        <article class="product-card group bg-card border border-ash hover:border-crimson/60 rounded-2xl overflow-hidden flex flex-col transition-all duration-300">
+          <div class="relative bg-obsidian aspect-[4/5] overflow-hidden cursor-pointer" data-detail-id="${p.id}">
+            <img src="${img}" alt="${p.name}" class="product-img-zoom w-full h-full object-contain p-2 transition-transform duration-500" loading="lazy" />
+            <div class="absolute top-3 left-3 flex flex-col gap-1.5">
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border ${statusColor}">${isOut ? 'Agotado' : p.status}</span>
+              ${p.badge ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-crimson text-bone">${p.badge}</span>` : ''}
+            </div>
+          </div>
+
+          <div class="p-5 flex flex-col flex-1 gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 text-[11px] uppercase tracking-wider text-muted mb-1">
+                <span>${p.category}</span>
+                <span class="inline-flex items-center gap-1 text-bone font-medium">
+                  <svg class="w-3 h-3 text-gold" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a4 4 0 00-4 4v2H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-1V6a4 4 0 00-4-4zm2 6V6a2 2 0 10-4 0v2h4z" clip-rule="evenodd"/></svg>
+                  ● Negro
+                </span>
+              </div>
+              <h3 class="text-base font-bold text-bone leading-snug line-clamp-2">${p.name}</h3>
+            </div>
+
+            <div class="flex items-baseline gap-2">
+              <span class="text-xl font-bold text-gold">${money(p.price)}</span>
+              ${p.oldPrice ? `<span class="text-xs text-muted line-through">${money(p.oldPrice)}</span>` : ''}
+            </div>
+
+            <!-- Selector rápido de talla -->
+            <div class="flex flex-wrap gap-1.5" data-size-group="${p.id}">
+              ${sizes.map((s, idx) => `
+                <button type="button" data-quick-size="${s}" data-prod-id="${p.id}"
+                  class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors ${
+                    idx === 1 || (sizes.length === 1 && idx === 0)
+                      ? 'bg-bone text-obsidian border-bone'
+                      : 'bg-obsidian text-muted border-ash hover:border-bone hover:text-bone'
+                  }">${s}</button>
+              `).join('')}
+            </div>
+
+            <div class="mt-auto pt-2 grid grid-cols-2 gap-2">
+              <button type="button" data-detail-id="${p.id}" class="py-2.5 px-3 rounded-xl bg-surface hover:bg-obsidian border border-ash hover:border-gold/50 text-xs font-semibold text-bone transition-colors">
+                Ver detalle
+              </button>
+              <button type="button" data-add-cart="${p.id}" ${isOut ? 'disabled' : ''} class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all ${
+                isOut
+                  ? 'bg-ash text-muted cursor-not-allowed'
+                  : 'bg-crimson hover:bg-crimsonBright text-bone shadow-crimsonGlow'
+              }">
+                ${isOut ? 'Agotado' : 'Agregar'}
+              </button>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+
+      // Eventos de tamaño rápido
+      grid.querySelectorAll('[data-quick-size]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const group = btn.closest('[data-size-group]');
+          group.querySelectorAll('.size-pill').forEach((b) => {
+            b.className = 'size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors bg-obsidian text-muted border-ash hover:border-bone hover:text-bone';
+          });
+          btn.className = 'size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors bg-bone text-obsidian border-bone';
+        });
+      });
+
+      // Eventos abrir detalle
+      grid.querySelectorAll('[data-detail-id]').forEach((el) => {
+        el.addEventListener('click', () => openProductDetail(el.dataset.detailId));
+      });
+
+      // Eventos agregar al carrito
+      grid.querySelectorAll('[data-add-cart]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.addCart;
+          const group = grid.querySelector(`[data-size-group="${id}"]`);
+          const activeBtn = group?.querySelector('.bg-bone');
+          const size = activeBtn ? activeBtn.dataset.quickSize : 'M';
+          addToCart(id, size, 1);
+        });
+      });
+    }
+
+    /* ---------------------------------------------------------
+       7. MODAL DETALLE DE PRODUCTO
+    --------------------------------------------------------- */
+    function openProductDetail(id) {
+      const p = state.products.find((x) => x.id === id);
+      if (!p) return;
+      const images = p.images && p.images.length ? p.images : [makeGarmentDataUrl('hoodie', 'ancestral')];
+      let activeIdx = 0;
+      let chosenSize = (p.sizes && p.sizes[1]) || (p.sizes && p.sizes[0]) || 'M';
+      let qty = 1;
+      const isOut = p.status === 'Agotado' || Number(p.stock) <= 0;
+
+      const content = document.getElementById('product-detail-content');
+      content.innerHTML = `
+        <div class="bg-obsidian p-5 flex flex-col gap-3">
+          <div class="aspect-square rounded-xl border border-ash overflow-hidden flex items-center justify-center bg-black">
+            <img id="detail-main-img" src="${images[0]}" alt="${p.name}" class="w-full h-full object-contain" />
+          </div>
+          ${images.length > 1 ? `
+            <div class="flex gap-2 overflow-x-auto pb-1">
+              ${images.map((im, i) => `
+                <button type="button" data-thumb-idx="${i}" class="w-16 h-16 shrink-0 rounded-lg border overflow-hidden ${i === 0 ? 'border-gold' : 'border-ash opacity-70 hover:opacity-100'}">
+                  <img src="${im}" alt="" class="w-full h-full object-cover" />
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+        <div class="p-6 flex flex-col gap-4">
+          <div>
+            <p class="text-xs uppercase tracking-widest text-gold font-semibold">${p.category}</p>
+            <h3 class="font-display text-2xl text-bone mt-1">${p.name}</h3>
+            <div class="mt-2 flex items-baseline gap-2.5">
+              <span class="text-2xl font-bold text-gold">${money(p.price)}</span>
+              ${p.oldPrice ? `<span class="text-sm text-muted line-through">${money(p.oldPrice)}</span>` : ''}
+            </div>
+          </div>
+
+          <div class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-card border border-gold/40 text-xs font-semibold text-bone w-fit">
+            <svg class="w-3.5 h-3.5 text-gold" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a4 4 0 00-4 4v2H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-1V6a4 4 0 00-4-4zm2 6V6a2 2 0 10-4 0v2h4z" clip-rule="evenodd"/></svg>
+            <span>● Color único: Negro (bloqueado)</span>
+          </div>
+
+          <p class="text-sm text-muted leading-relaxed">${p.description || ''}</p>
+          <p class="text-xs text-bone/80 bg-card border border-ash rounded-xl p-3">${p.specs || 'Algodón pesado · Estampado DTF Alta Definición'}</p>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs uppercase tracking-wider text-muted font-semibold">Selecciona tu talla</span>
+              <button type="button" id="detail-size-guide-btn" class="text-xs text-gold hover:underline">Ver guía de tallas</button>
+            </div>
+            <div class="flex flex-wrap gap-2" id="detail-size-group">
+              ${(p.sizes || ['S', 'M', 'L', 'XL']).map((s) => `
+                <button type="button" data-d-size="${s}" class="px-4 py-2 rounded-xl text-sm font-semibold border transition-colors ${
+                  s === chosenSize ? 'bg-bone text-obsidian border-bone' : 'bg-obsidian text-muted border-ash hover:border-bone hover:text-bone'
+                }">${s}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span class="text-xs uppercase tracking-wider text-muted font-semibold">Cantidad</span>
+            <div class="inline-flex items-center rounded-xl bg-obsidian border border-ash">
+              <button type="button" id="detail-qty-minus" class="px-3.5 py-2 text-bone hover:text-gold font-bold">-</button>
+              <span id="detail-qty-val" class="px-3 text-sm font-bold text-bone">1</span>
+              <button type="button" id="detail-qty-plus" class="px-3.5 py-2 text-bone hover:text-gold font-bold">+</button>
+            </div>
+          </div>
+
+          <div class="mt-auto pt-2 flex flex-col gap-2.5">
+            <button type="button" id="detail-add-cart" ${isOut ? 'disabled' : ''} class="w-full py-3 rounded-xl font-bold text-sm transition-all ${
+              isOut ? 'bg-ash text-muted cursor-not-allowed' : 'bg-crimson hover:bg-crimsonBright text-bone shadow-crimsonGlow'
+            }">${isOut ? 'Producto Agotado' : 'Agregar al carrito'}</button>
+            <button type="button" id="detail-wa-direct" ${isOut ? 'disabled' : ''} class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-bone font-bold text-sm transition-all">
+              Pedir esta prenda por WhatsApp
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('product-detail-modal').classList.remove('hidden');
+
+      content.querySelectorAll('[data-thumb-idx]').forEach((b) => {
+        b.addEventListener('click', () => {
+          activeIdx = Number(b.dataset.thumbIdx);
+          document.getElementById('detail-main-img').src = images[activeIdx];
+          content.querySelectorAll('[data-thumb-idx]').forEach((x, idx) => {
+            x.className = `w-16 h-16 shrink-0 rounded-lg border overflow-hidden ${idx === activeIdx ? 'border-gold' : 'border-ash opacity-70 hover:opacity-100'}`;
+          });
+        });
+      });
+
+      content.querySelectorAll('[data-d-size]').forEach((b) => {
+        b.addEventListener('click', () => {
+          chosenSize = b.dataset.dSize;
+          content.querySelectorAll('[data-d-size]').forEach((x) => {
+            x.className = `px-4 py-2 rounded-xl text-sm font-semibold border transition-colors ${
+              x.dataset.dSize === chosenSize ? 'bg-bone text-obsidian border-bone' : 'bg-obsidian text-muted border-ash hover:border-bone hover:text-bone'
+            }`;
+          });
+        });
+      });
+
+      document.getElementById('detail-qty-minus').addEventListener('click', () => {
+        if (qty > 1) { qty--; document.getElementById('detail-qty-val').textContent = qty; }
+      });
+      document.getElementById('detail-qty-plus').addEventListener('click', () => {
+        qty++; document.getElementById('detail-qty-val').textContent = qty;
+      });
+      document.getElementById('detail-size-guide-btn').addEventListener('click', () => {
+        document.getElementById('size-guide-modal').classList.remove('hidden');
+      });
+      document.getElementById('detail-add-cart').addEventListener('click', () => {
+        addToCart(p.id, chosenSize, qty);
+        document.getElementById('product-detail-modal').classList.add('hidden');
+      });
+      document.getElementById('detail-wa-direct').addEventListener('click', () => {
+        const wa = sanitizePhone(state.settings.whatsappNumber);
+        const msg = `Hola ${state.settings.storeName} (${state.settings.collectionSubtitle})! Quiero pedir esta prenda:\n\n• ${p.name}\n• Color: Negro (único)\n• Talla: ${chosenSize}\n• Cantidad: ${qty}\n• Total estimado: ${money(p.price * qty)}`;
+        window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+      });
+    }
+
+    /* ---------------------------------------------------------
+       8. CARRITO Y CHECKOUT WHATSAPP
+    --------------------------------------------------------- */
+    function addToCart(productId, size, qty = 1) {
+      const p = state.products.find((x) => x.id === productId);
+      if (!p) return;
+      const existing = state.cart.find((c) => c.productId === productId && c.size === size);
+      if (existing) existing.qty += qty;
+      else {
+        state.cart.push({
+          productId: p.id,
+          name: p.name,
+          price: p.price,
+          size,
+          color: 'Negro',
+          qty,
+          image: (p.images && p.images[0]) || makeGarmentDataUrl('hoodie', 'ancestral'),
+        });
+      }
+      saveLocal();
+      renderCart();
+      showToast(`Agregado: ${p.name} (${size})`);
+    }
+
+    function getCartTotals() {
+      const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      let shipping = 0;
+      let shippingLabel = 'Por coordinar';
+      if (state.settings.shippingMode === 'free') {
+        shipping = 0;
+        shippingLabel = 'Gratis ($0.00)';
+      } else if (state.settings.shippingMode === 'fixed') {
+        shipping = Number(state.settings.shippingCost || 0);
+        shippingLabel = money(shipping);
+      }
+      return { subtotal, shipping, shippingLabel, total: subtotal + shipping };
+    }
+
+    function renderCart() {
+      const totalUnits = state.cart.reduce((sum, i) => sum + i.qty, 0);
+      document.getElementById('cart-badge').textContent = totalUnits;
+
+      const listEl = document.getElementById('cart-items-container');
+      const summaryBox = document.getElementById('cart-summary-box');
+      const formEl = document.getElementById('checkout-form');
+
+      if (!state.cart.length) {
+        listEl.innerHTML = `<div class="text-center py-10 px-4 rounded-2xl bg-card border border-ash border-dashed">
+          <p class="font-display text-lg text-bone mb-1">Tu carrito está vacío</p>
+          <p class="text-xs text-muted">Explora la colección Diablos de Píllaro y agrega prendas en color Negro.</p>
+        </div>`;
+        summaryBox.classList.add('hidden');
+        formEl.classList.add('hidden');
+        return;
+      }
+
+      summaryBox.classList.remove('hidden');
+      formEl.classList.remove('hidden');
+
+      listEl.innerHTML = state.cart.map((item, idx) => `
+        <div class="flex gap-3 p-3 rounded-xl bg-card border border-ash">
+          <img src="${item.image}" alt="${item.name}" class="w-16 h-20 rounded-lg object-cover bg-obsidian border border-ash shrink-0" />
+          <div class="flex-1 min-w-0">
+            <h5 class="text-xs sm:text-sm font-bold text-bone truncate">${item.name}</h5>
+            <p class="text-[11px] text-muted mt-0.5">Color: <strong class="text-bone">Negro</strong> · Talla: <strong class="text-gold">${item.size}</strong></p>
+            <div class="mt-2 flex items-center justify-between">
+              <div class="inline-flex items-center rounded-lg bg-obsidian border border-ash text-xs">
+                <button type="button" data-cart-dec="${idx}" class="px-2 py-1 text-bone hover:text-gold">-</button>
+                <span class="px-2 font-bold">${item.qty}</span>
+                <button type="button" data-cart-inc="${idx}" class="px-2 py-1 text-bone hover:text-gold">+</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold text-gold">${money(item.price * item.qty)}</span>
+                <button type="button" data-cart-del="${idx}" class="text-muted hover:text-crimsonBright text-xs" title="Eliminar">✕</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      const { subtotal, shippingLabel, total } = getCartTotals();
+      document.getElementById('cart-subtotal').textContent = money(subtotal);
+      document.getElementById('cart-shipping').textContent = shippingLabel;
+      document.getElementById('cart-total').textContent = money(total);
+
+      listEl.querySelectorAll('[data-cart-dec]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const i = Number(b.dataset.cartDec);
+          if (state.cart[i].qty > 1) state.cart[i].qty--;
+          else state.cart.splice(i, 1);
+          saveLocal(); renderCart();
+        });
+      });
+      listEl.querySelectorAll('[data-cart-inc]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.cart[Number(b.dataset.cartInc)].qty++;
+          saveLocal(); renderCart();
+        });
+      });
+      listEl.querySelectorAll('[data-cart-del]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.cart.splice(Number(b.dataset.cartDel), 1);
+          saveLocal(); renderCart();
+        });
+      });
+    }
+
+    /* ---------------------------------------------------------
+       9. PANEL DE ADMINISTRACIÓN: PRODUCTOS & FOTOS
+    --------------------------------------------------------- */
+    function renderAdminProducts() {
+      const container = document.getElementById('admin-products-list');
+      container.innerHTML = state.products.map((p) => {
+        const img = (p.images && p.images[0]) || makeGarmentDataUrl('hoodie', 'ancestral');
+        return `
+        <div class="bg-card border border-ash rounded-2xl overflow-hidden flex flex-col">
+          <div class="flex gap-3 p-4">
+            <img src="${img}" alt="${p.name}" class="w-20 h-24 rounded-xl object-cover bg-obsidian border border-ash shrink-0" />
+            <div class="flex-1 min-w-0">
+              <span class="text-[10px] uppercase tracking-wider text-gold font-semibold">${p.category}</span>
+              <h4 class="text-sm font-bold text-bone leading-snug line-clamp-2">${p.name}</h4>
+              <p class="text-sm font-bold text-gold mt-1">${money(p.price)}</p>
+              <p class="text-[11px] text-muted mt-0.5">Color: <strong class="text-bone">Negro</strong> · Stock: ${p.stock} · ${p.status}</p>
+            </div>
+          </div>
+          <div class="mt-auto px-4 py-3 bg-surface border-t border-ash flex flex-wrap gap-2">
+            <button type="button" data-adm-edit="${p.id}" class="flex-1 py-1.5 px-2.5 rounded-lg bg-card hover:bg-obsidian border border-gold/40 text-gold text-xs font-semibold">Editar / Fotos</button>
+            <button type="button" data-adm-dup="${p.id}" class="py-1.5 px-2.5 rounded-lg bg-card hover:bg-obsidian border border-ash text-bone text-xs">Duplicar</button>
+            <button type="button" data-adm-del="${p.id}" class="py-1.5 px-2.5 rounded-lg bg-crimson/20 hover:bg-crimson border border-crimson/50 text-bone text-xs">Eliminar</button>
+          </div>
+        </div>`;
+      }).join('');
+
+      container.querySelectorAll('[data-adm-edit]').forEach((b) => {
+        b.addEventListener('click', () => openProductEditor(b.dataset.admEdit));
+      });
+      container.querySelectorAll('[data-adm-dup]').forEach((b) => {
+        b.addEventListener('click', async () => {
+          const orig = state.products.find((x) => x.id === b.dataset.admDup);
+          if (!orig) return;
+          const copy = { ...orig, id: `dp-${Date.now()}`, name: `${orig.name} (Copia)`, createdAt: Date.now() };
+          state.products.unshift(copy);
+          await persistProduct(copy);
+          renderAdminProducts();
+          renderCatalog();
+        });
+      });
+      container.querySelectorAll('[data-adm-del]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const id = b.dataset.admDel;
+          openConfirmModal('Eliminar producto', '¿Seguro que deseas eliminar esta prenda del catálogo?', async () => {
+            state.products = state.products.filter((x) => x.id !== id);
+            await removeProductCloud(id);
+            renderAdminProducts();
+            renderCatalog();
+          });
+        });
+      });
+    }
+
+    function openProductEditor(id = null) {
+      const p = id ? state.products.find((x) => x.id === id) : null;
+      document.getElementById('editor-modal-title').textContent = p ? 'Editar Producto' : 'Nuevo Producto';
+      document.getElementById('edit-prod-id').value = p ? p.id : '';
+      document.getElementById('edit-prod-name').value = p ? p.name : '';
+      document.getElementById('edit-prod-category').value = p ? p.category : 'Hoodies Oversize';
+      document.getElementById('edit-prod-price').value = p ? p.price : '';
+      document.getElementById('edit-prod-old-price').value = p && p.oldPrice ? p.oldPrice : '';
+      document.getElementById('edit-prod-stock').value = p ? p.stock : 10;
+      document.getElementById('edit-prod-status').value = p ? p.status : 'En Stock';
+      document.getElementById('edit-prod-badge').value = p ? p.badge || '' : '';
+      document.getElementById('edit-prod-desc').value = p ? p.description || '' : '';
+      document.getElementById('edit-prod-specs').value = p ? p.specs || '' : 'Algodón pesado · Estampado DTF Alta Definición';
+
+      const sizes = p && p.sizes ? p.sizes : ['S', 'M', 'L', 'XL'];
+      document.querySelectorAll('.edit-size-cb').forEach((cb) => {
+        cb.checked = sizes.includes(cb.value);
+      });
+
+      state.editingPhotos = p && p.images ? [...p.images] : [];
+      state.selectedPhotoIdx = state.editingPhotos.length ? 0 : -1;
+      renderEditorPhotos();
+      document.getElementById('product-editor-modal').classList.remove('hidden');
+    }
+
+    function renderEditorPhotos() {
+      const grid = document.getElementById('editor-photos-grid');
+      const panel = document.getElementById('photo-adjust-panel');
+
+      grid.innerHTML = state.editingPhotos.map((src, i) => `
+        <div class="relative rounded-xl border p-1.5 bg-obsidian ${i === state.selectedPhotoIdx ? 'border-gold' : 'border-ash'}">
+          <img src="${src}" data-sel-photo="${i}" alt="" class="w-full h-24 object-cover rounded-lg cursor-pointer" />
+          ${i === 0 ? `<span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-gold text-obsidian text-[10px] font-bold">Portada</span>` : ''}
+          <div class="flex items-center justify-between gap-1 mt-1.5 text-[10px]">
+            <button type="button" data-photo-left="${i}" class="px-1.5 py-0.5 rounded bg-card text-bone">←</button>
+            <button type="button" data-photo-cover="${i}" class="px-1.5 py-0.5 rounded bg-card text-gold">★</button>
+            <button type="button" data-photo-right="${i}" class="px-1.5 py-0.5 rounded bg-card text-bone">→</button>
+            <button type="button" data-photo-del="${i}" class="px-1.5 py-0.5 rounded bg-crimson/40 text-bone">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('[data-sel-photo]').forEach((img) => {
+        img.addEventListener('click', () => {
+          state.selectedPhotoIdx = Number(img.dataset.selPhoto);
+          state.photoAdjust = { brightness: 100, contrast: 100, rotate: 0, fit: 'contain' };
+          document.getElementById('range-brightness').value = 100;
+          document.getElementById('range-contrast').value = 100;
+          document.getElementById('val-brightness').textContent = '100%';
+          document.getElementById('val-contrast').textContent = '100%';
+          renderEditorPhotos();
+        });
+      });
+
+      grid.querySelectorAll('[data-photo-del]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const idx = Number(b.dataset.photoDel);
+          state.editingPhotos.splice(idx, 1);
+          state.selectedPhotoIdx = state.editingPhotos.length ? 0 : -1;
+          renderEditorPhotos();
+        });
+      });
+
+      grid.querySelectorAll('[data-photo-cover]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const idx = Number(b.dataset.photoCover);
+          if (idx > 0) {
+            const [item] = state.editingPhotos.splice(idx, 1);
+            state.editingPhotos.unshift(item);
+            state.selectedPhotoIdx = 0;
+            renderEditorPhotos();
+          }
+        });
+      });
+
+      grid.querySelectorAll('[data-photo-left]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const idx = Number(b.dataset.photoLeft);
+          if (idx > 0) {
+            [state.editingPhotos[idx - 1], state.editingPhotos[idx]] = [state.editingPhotos[idx], state.editingPhotos[idx - 1]];
+            state.selectedPhotoIdx = idx - 1;
+            renderEditorPhotos();
+          }
+        });
+      });
+
+      grid.querySelectorAll('[data-photo-right]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const idx = Number(b.dataset.photoRight);
+          if (idx < state.editingPhotos.length - 1) {
+            [state.editingPhotos[idx + 1], state.editingPhotos[idx]] = [state.editingPhotos[idx], state.editingPhotos[idx + 1]];
+            state.selectedPhotoIdx = idx + 1;
+            renderEditorPhotos();
+          }
+        });
+      });
+
+      if (state.selectedPhotoIdx >= 0 && state.editingPhotos[state.selectedPhotoIdx]) {
+        panel.classList.remove('hidden');
+        const preview = document.getElementById('adjust-preview-img');
+        preview.src = state.editingPhotos[state.selectedPhotoIdx];
+        updateAdjustPreview();
+      } else {
+        panel.classList.add('hidden');
+      }
+    }
+
+    function updateAdjustPreview() {
+      const preview = document.getElementById('adjust-preview-img');
+      preview.style.filter = `brightness(${state.photoAdjust.brightness}%) contrast(${state.photoAdjust.contrast}%)`;
+      preview.style.transform = `rotate(${state.photoAdjust.rotate}deg)`;
+      preview.style.objectFit = state.photoAdjust.fit;
+      document.getElementById('btn-toggle-fit').textContent = `Encuadre: ${state.photoAdjust.fit === 'contain' ? 'Contain' : 'Cover'}`;
+    }
+
+    async function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 700;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            let dataUrl = canvas.toDataURL('image/webp', 0.78);
+            if (!dataUrl.startsWith('data:image/webp')) {
+              dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+            }
+            resolve(dataUrl);
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /* ---------------------------------------------------------
+       10. RENDERIZADO DE PEDIDOS ADMIN
+    --------------------------------------------------------- */
+    function renderAdminOrders() {
+      document.getElementById('admin-orders-count').textContent = state.orders.length;
+      const list = document.getElementById('admin-orders-list');
+      if (!state.orders.length) {
+        list.innerHTML = `<div class="text-center py-12 bg-card border border-ash border-dashed rounded-2xl text-sm text-muted">Aún no hay pedidos registrados.</div>`;
+        return;
+      }
+      list.innerHTML = state.orders.map((o) => `
+        <div class="bg-card border border-ash rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ash pb-3">
+            <div>
+              <span class="font-display text-lg text-gold">${o.id}</span>
+              <span class="text-xs text-muted ml-2">${new Date(o.createdAt).toLocaleString('es-EC')}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <select data-order-status="${o.id}" class="px-3 py-1.5 rounded-lg bg-obsidian border border-ash text-xs text-bone">
+                ${['Pendiente', 'Confirmado', 'Enviado', 'Entregado', 'Cancelado'].map((st) => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+              <button type="button" data-order-del="${o.id}" class="px-2.5 py-1.5 rounded-lg bg-crimson/20 hover:bg-crimson text-xs text-bone">Eliminar</button>
+            </div>
+          </div>
+          <div class="text-sm text-bone">
+            <strong>${o.customerName}</strong> · ${o.city} ${o.address ? `· ${o.address}` : ''}
+          </div>
+          <div class="text-xs text-muted whitespace-pre-line bg-obsidian border border-ash rounded-xl p-3 font-mono">${o.summary}</div>
+          <div class="flex justify-between items-center text-sm font-bold">
+            <span class="text-muted">Total pedido</span>
+            <span class="text-gold">${money(o.total)}</span>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-order-status]').forEach((sel) => {
+        sel.addEventListener('change', async () => {
+          const order = state.orders.find((x) => x.id === sel.dataset.orderStatus);
+          if (order) {
+            order.status = sel.value;
+            await persistOrder(order);
+            showToast(`Estado actualizado a ${order.status}`);
+          }
+        });
+      });
+
+      list.querySelectorAll('[data-order-del]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const id = b.dataset.orderDel;
+          openConfirmModal('Eliminar pedido', `¿Deseas eliminar el registro del pedido ${id}?`, async () => {
+            state.orders = state.orders.filter((x) => x.id !== id);
+            await removeOrderCloud(id);
+            renderAdminOrders();
+          });
+        });
+      });
+    }
+
+    /* ---------------------------------------------------------
+       11. EVENTOS GLOBALES
+    --------------------------------------------------------- */
+    function bindEvents() {
+      // Navegación por categorías desde header
+      document.querySelectorAll('.nav-cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (state.isAdmin) switchToStore();
+          state.selectedCategory = btn.dataset.navCat;
+          renderCatalog();
+          document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      // Buscador y orden
+      document.getElementById('catalog-search').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderCatalog();
+      });
+      document.getElementById('catalog-sort').addEventListener('change', (e) => {
+        state.sortBy = e.target.value;
+        renderCatalog();
+      });
+      document.getElementById('btn-reset-filters').addEventListener('click', () => {
+        state.selectedCategory = 'Todos';
+        state.searchQuery = '';
+        document.getElementById('catalog-search').value = '';
+        renderCatalog();
+      });
+
+      // Guía de tallas
+      ['btn-open-size-guide', 'btn-open-size-guide-mobile', 'btn-footer-size-guide'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('click', () => {
+          document.getElementById('size-guide-modal').classList.remove('hidden');
+        });
+      });
+
+      // WhatsApp contacto rápido
+      const openGeneralWa = () => {
+        const wa = sanitizePhone(state.settings.whatsappNumber);
+        window.open(`https://wa.me/${wa}?text=${encodeURIComponent(`Hola ${state.settings.storeName}! Quiero información sobre la colección ${state.settings.collectionSubtitle} (prendas color negro).`)}`, '_blank', 'noopener');
+      };
+      document.getElementById('btn-hero-whatsapp').addEventListener('click', openGeneralWa);
+      document.getElementById('btn-footer-whatsapp').addEventListener('click', openGeneralWa);
+
+      // Carrito drawer
+      document.getElementById('btn-open-cart').addEventListener('click', () => {
+        document.getElementById('cart-drawer-backdrop').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-cart').addEventListener('click', () => {
+        document.getElementById('cart-drawer-backdrop').classList.add('hidden');
+      });
+      document.getElementById('cart-drawer-backdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'cart-drawer-backdrop') e.currentTarget.classList.add('hidden');
+      });
+      document.getElementById('btn-clear-cart').addEventListener('click', () => {
+        state.cart = []; saveLocal(); renderCart(); showToast('Carrito vaciado', 'info');
+      });
+
+      // Edición rápida de WhatsApp en checkout
+      document.getElementById('btn-toggle-quick-wa').addEventListener('click', () => {
+        const box = document.getElementById('checkout-wa-edit-box');
+        box.classList.toggle('hidden');
+        document.getElementById('checkout-wa-input').value = sanitizePhone(state.settings.whatsappNumber);
+      });
+      document.getElementById('btn-save-quick-wa').addEventListener('click', async () => {
+        const digits = sanitizePhone(document.getElementById('checkout-wa-input').value);
+        if (digits.length < 8 || digits.length > 15) {
+          showToast('Ingresa un número válido (8 a 15 dígitos)', 'error');
+          return;
+        }
+        state.settings.whatsappNumber = digits;
+        await persistSettings();
+        renderSettingsUI();
+        document.getElementById('checkout-wa-edit-box').classList.add('hidden');
+      });
+
+      // Submit pedido WhatsApp
+      document.getElementById('checkout-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const wa = sanitizePhone(state.settings.whatsappNumber);
+        if (wa.length < 8 || wa.length > 15) {
+          showToast('Configura un número de WhatsApp válido (8-15 dígitos)', 'error');
+          return;
+        }
+        const name = document.getElementById('order-name').value.trim();
+        const city = document.getElementById('order-city').value.trim();
+        const address = document.getElementById('order-address').value.trim();
+        const note = document.getElementById('order-note').value.trim();
+        const { subtotal, shippingLabel, total } = getCartTotals();
+        const orderId = `#DP-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+        const folioClean = orderId.replace(/[^A-Za-z0-9_-]/g, '');
+        const fileName = `Pedido_Diablos_de_Pillaro_${folioClean}.pdf`;
+        const cartSnapshot = state.cart.map((item) => ({ ...item }));
+
+        const lines = cartSnapshot.map((i) => `• ${i.name}\n  Color: Negro | Talla: ${i.size} | Cant: ${i.qty} | P. Unit: ${money(i.price)} | Subtotal: ${money(i.price * i.qty)}`).join('\n');
+        const message = [
+          `🔥 *NUEVO PEDIDO ${orderId}*`,
+          `*${state.settings.storeName} · ${state.settings.collectionSubtitle}*`,
+          `📅 Fecha: ${new Date().toLocaleString('es-EC')}`,
+          `--------------------------------`,
+          lines,
+          `--------------------------------`,
+          `Subtotal: ${money(subtotal)}`,
+          `Envío: ${shippingLabel}`,
+          `*Total: ${money(total)}*`,
+          `--------------------------------`,
+          `👤 Cliente: ${name}`,
+          `📍 Ciudad/Cantón: ${city}`,
+          address ? `🏠 Dirección: ${address}` : null,
+          note ? `📝 Nota: ${note}` : null,
+          `📎 Adjunto el comprobante PDF de mi pedido: ${fileName}`,
+        ].filter(Boolean).join('\n');
+
+        const whatsappUrl = `https://wa.me/${wa}?text=${encodeURIComponent(message)}`;
+        state.lastWaUrl = whatsappUrl;
+
+        const orderObj = {
+          id: orderId,
+          customerName: name,
+          city,
+          address,
+          note,
+          total,
+          status: 'Pendiente',
+          summary: message,
+          createdAt: Date.now(),
+        };
+        state.orders.unshift(orderObj);
+        await persistOrder(orderObj);
+        renderAdminOrders();
+
+        // Mostrar modal de confirmación de inmediato con enlace nativo de WhatsApp listo
+        document.getElementById('confirm-order-id').textContent = orderId;
+        document.getElementById('confirm-order-preview').textContent = message;
+        document.getElementById('confirm-wa-url-text').textContent = whatsappUrl;
+        document.getElementById('btn-reopen-wa').href = whatsappUrl;
+
+        const statusBanner = document.getElementById('pdf-status-banner');
+        const statusDot = document.getElementById('pdf-status-dot');
+        const statusText = document.getElementById('pdf-status-text');
+        const dlLink = document.getElementById('btn-download-pdf-link');
+
+        statusBanner.className = 'p-3 rounded-xl bg-card border border-gold/40 text-xs text-gold flex items-center gap-2';
+        statusDot.className = 'w-2 h-2 rounded-full bg-gold animate-pulse shrink-0';
+        statusText.textContent = 'Generando comprobante PDF...';
+        dlLink.href = '#';
+        dlLink.setAttribute('download', fileName);
+
+        document.getElementById('cart-drawer-backdrop').classList.add('hidden');
+        document.getElementById('order-confirm-modal').classList.remove('hidden');
+
+        const pdfPayload = {
+          orderId,
+          fileName,
+          createdAt: orderObj.createdAt,
+          waNumber: wa,
+          storeName: state.settings.storeName,
+          heroTitle: state.settings.heroTitle,
+          customerName: name,
+          city,
+          address,
+          note,
+          items: cartSnapshot,
+          subtotal,
+          shippingLabel,
+          total,
+        };
+        state.lastOrderPdf = pdfPayload;
+
+        try {
+          const { blob, dataUrl } = await generateOrderPDF(pdfPayload);
+          if (state.lastPdfBlobUrl) {
+            try { URL.revokeObjectURL(state.lastPdfBlobUrl); } catch {}
+          }
+          const pdfBlobUrl = URL.createObjectURL(blob);
+          state.lastPdfBlobUrl = pdfBlobUrl;
+          state.lastPdfDataUrl = dataUrl || null;
+
+          dlLink.href = pdfBlobUrl;
+          dlLink.setAttribute('download', fileName);
+          triggerSingleDownload(pdfBlobUrl, fileName);
+
+          statusBanner.className = 'p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/50 text-xs text-emerald-400 flex items-center gap-2';
+          statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+          statusText.textContent = `PDF generado correctamente: ${fileName}`;
+          showToast('PDF generado y descargado', 'success');
+        } catch (err) {
+          console.error('Error generando PDF:', err);
+          statusBanner.className = 'p-3 rounded-xl bg-crimson/20 border border-crimson text-xs text-crimsonBright flex items-center gap-2';
+          statusDot.className = 'w-2 h-2 rounded-full bg-crimsonBright shrink-0';
+          statusText.textContent = `Error al generar PDF: ${err.message || 'desconocido'}. Puedes usar "Ver / Imprimir PDF".`;
+          showToast('Error al generar el PDF', 'error');
+        }
+
+        state.cart = [];
+        saveLocal();
+        renderCart();
+      });
+
+      document.getElementById('btn-preview-pdf').addEventListener('click', () => {
+        if (!state.lastOrderPdf) {
+          return showToast('No hay un comprobante reciente', 'info');
+        }
+        document.getElementById('pdf-preview-filename').textContent = state.lastOrderPdf.fileName;
+        const iframe = document.getElementById('pdf-preview-iframe');
+        const htmlBox = document.getElementById('pdf-preview-html');
+        htmlBox.innerHTML = buildHtmlReceipt(state.lastOrderPdf);
+        if (state.lastPdfBlobUrl) {
+          iframe.src = state.lastPdfBlobUrl;
+          iframe.classList.remove('hidden');
+          htmlBox.classList.add('hidden');
+        } else {
+          iframe.classList.add('hidden');
+          htmlBox.classList.remove('hidden');
+        }
+        document.getElementById('pdf-preview-modal').classList.remove('hidden');
+      });
+
+      document.getElementById('btn-print-receipt').addEventListener('click', () => {
+        const htmlBox = document.getElementById('pdf-preview-html');
+        const win = window.open('', '_blank');
+        if (win) {
+          win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>${state.lastOrderPdf?.fileName || 'Comprobante'}</title><script src="https://cdn.tailwindcss.com"><\/script></head><body class="p-6">${htmlBox.innerHTML}</body></html>`);
+          win.document.close();
+          setTimeout(() => win.print(), 350);
+        } else {
+          window.print();
+        }
+      });
+
+      document.getElementById('btn-copy-wa-link').addEventListener('click', () => {
+        if (!state.lastWaUrl) return;
+        const ta = document.createElement('textarea');
+        ta.value = state.lastWaUrl;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        const btn = document.getElementById('btn-copy-wa-link');
+        btn.textContent = '¡Copiado!';
+        setTimeout(() => { btn.textContent = 'Copiar link de WhatsApp'; }, 1800);
+        showToast('Link de WhatsApp copiado');
+      });
+
+      document.getElementById('btn-copy-order-msg').addEventListener('click', () => {
+        const text = document.getElementById('confirm-order-preview').textContent;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        const btn = document.getElementById('btn-copy-order-msg');
+        btn.textContent = '¡Copiado!';
+        setTimeout(() => { btn.textContent = 'Copiar mensaje del pedido'; }, 1800);
+        showToast('Mensaje copiado al portapapeles');
+      });
+
+      // Modo Admin / PIN
+      const openAdminAuth = () => {
+        if (state.isAdmin) {
+          switchToStore();
+        } else {
+          document.getElementById('pin-input').value = '';
+          document.getElementById('pin-error').classList.add('hidden');
+          document.getElementById('pin-modal').classList.remove('hidden');
+        }
+      };
+      document.getElementById('btn-toggle-admin').addEventListener('click', openAdminAuth);
+      document.getElementById('btn-footer-admin').addEventListener('click', openAdminAuth);
+
+      document.getElementById('pin-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = document.getElementById('pin-input').value.trim();
+        if (entered === String(state.settings.adminPin || '09082026')) {
+          document.getElementById('pin-modal').classList.add('hidden');
+          switchToAdmin();
+        } else {
+          const err = document.getElementById('pin-error');
+          err.textContent = 'PIN incorrecto. (Por defecto: 09082026)';
+          err.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btn-admin-back-store').addEventListener('click', switchToStore);
+      document.getElementById('btn-admin-logout').addEventListener('click', switchToStore);
+
+      // Tabs Admin
+      document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.adminTab;
+          document.querySelectorAll('.admin-tab-btn').forEach((b) => {
+            b.className = b === btn
+              ? 'admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-crimson text-bone transition-colors inline-flex items-center gap-2'
+              : 'admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-card text-muted hover:text-bone border border-ash transition-colors inline-flex items-center gap-2';
+          });
+          document.getElementById('admin-tab-products').classList.toggle('hidden', tab !== 'products');
+          document.getElementById('admin-tab-settings').classList.toggle('hidden', tab !== 'settings');
+          document.getElementById('admin-tab-orders').classList.toggle('hidden', tab !== 'orders');
+        });
+      });
+
+      // Nuevo producto & submit editor
+      document.getElementById('btn-new-product').addEventListener('click', () => openProductEditor(null));
+      document.getElementById('product-editor-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('edit-prod-id').value || `dp-${Date.now()}`;
+        const sizes = Array.from(document.querySelectorAll('.edit-size-cb:checked')).map((c) => c.value);
+        const prod = {
+          id,
+          name: document.getElementById('edit-prod-name').value.trim(),
+          category: document.getElementById('edit-prod-category').value,
+          price: Number(document.getElementById('edit-prod-price').value || 0),
+          oldPrice: document.getElementById('edit-prod-old-price').value ? Number(document.getElementById('edit-prod-old-price').value) : null,
+          stock: Number(document.getElementById('edit-prod-stock').value || 0),
+          status: document.getElementById('edit-prod-status').value,
+          badge: document.getElementById('edit-prod-badge').value,
+          color: 'Negro',
+          sizes: sizes.length ? sizes : ['M'],
+          description: document.getElementById('edit-prod-desc').value.trim(),
+          specs: document.getElementById('edit-prod-specs').value.trim(),
+          images: state.editingPhotos.length ? state.editingPhotos : [makeGarmentDataUrl('hoodie', 'ancestral')],
+          createdAt: Date.now(),
+        };
+        const idx = state.products.findIndex((x) => x.id === id);
+        if (idx >= 0) state.products[idx] = prod;
+        else state.products.unshift(prod);
+        await persistProduct(prod);
+        document.getElementById('product-editor-modal').classList.add('hidden');
+        renderAdminProducts();
+        renderCatalog();
+      });
+
+      // Subida y compresión de fotos
+      const handleFiles = async (files) => {
+        for (const f of Array.from(files)) {
+          if (!f.type.startsWith('image/')) continue;
+          try {
+            const compressed = await compressImageFile(f);
+            state.editingPhotos.push(compressed);
+            state.selectedPhotoIdx = state.editingPhotos.length - 1;
+          } catch {
+            showToast('Error al procesar imagen', 'error');
+          }
+        }
+        renderEditorPhotos();
+        showToast('Fotos comprimidas y listas');
+      };
+
+      document.getElementById('input-prod-photos').addEventListener('change', (e) => handleFiles(e.target.files));
+      const dropZone = document.getElementById('drop-zone');
+      dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-crimsonBright'); });
+      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-crimsonBright'));
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-crimsonBright');
+        handleFiles(e.dataTransfer.files);
+      });
+
+      document.getElementById('btn-add-photo-url').addEventListener('click', () => {
+        const url = document.getElementById('input-prod-photo-url').value.trim();
+        if (!url) return;
+        state.editingPhotos.push(url);
+        state.selectedPhotoIdx = state.editingPhotos.length - 1;
+        document.getElementById('input-prod-photo-url').value = '';
+        renderEditorPhotos();
+      });
+
+      // Controles rápidos sobre foto seleccionada
+      document.getElementById('range-brightness').addEventListener('input', (e) => {
+        state.photoAdjust.brightness = Number(e.target.value);
+        document.getElementById('val-brightness').textContent = `${e.target.value}%`;
+        updateAdjustPreview();
+      });
+      document.getElementById('range-contrast').addEventListener('input', (e) => {
+        state.photoAdjust.contrast = Number(e.target.value);
+        document.getElementById('val-contrast').textContent = `${e.target.value}%`;
+        updateAdjustPreview();
+      });
+      document.getElementById('btn-rotate-photo').addEventListener('click', () => {
+        state.photoAdjust.rotate = (state.photoAdjust.rotate + 90) % 360;
+        updateAdjustPreview();
+      });
+      document.getElementById('btn-toggle-fit').addEventListener('click', () => {
+        state.photoAdjust.fit = state.photoAdjust.fit === 'contain' ? 'cover' : 'contain';
+        updateAdjustPreview();
+      });
+      document.getElementById('btn-apply-photo-adjust').addEventListener('click', () => {
+        const idx = state.selectedPhotoIdx;
+        if (idx < 0 || !state.editingPhotos[idx]) return;
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const rot = state.photoAdjust.rotate;
+          const swap = rot === 90 || rot === 270;
+          const canvas = document.createElement('canvas');
+          canvas.width = swap ? img.height : img.width;
+          canvas.height = swap ? img.width : img.height;
+          const ctx = canvas.getContext('2d');
+          ctx.filter = `brightness(${state.photoAdjust.brightness}%) contrast(${state.photoAdjust.contrast}%)`;
+          ctx.translate(canvas.width / 2, canvas.height / 2);
+          ctx.rotate((rot * Math.PI) / 180);
+          ctx.drawImage(img, -img.width / 2, -img.height / 2);
+          try {
+            state.editingPhotos[idx] = canvas.toDataURL('image/webp', 0.8);
+            state.photoAdjust = { brightness: 100, contrast: 100, rotate: 0, fit: state.photoAdjust.fit };
+            renderEditorPhotos();
+            showToast('Ajustes aplicados a la foto');
+          } catch {
+            showToast('No se pudo editar una imagen externa por CORS', 'error');
+          }
+        };
+        img.src = state.editingPhotos[idx];
+      });
+
+      // Settings form
+      document.getElementById('setting-whatsapp').addEventListener('input', (e) => {
+        const digits = sanitizePhone(e.target.value);
+        document.getElementById('wa-preview-link').textContent = `https://wa.me/${digits}`;
+      });
+      document.getElementById('btn-test-whatsapp').addEventListener('click', () => {
+        const digits = sanitizePhone(document.getElementById('setting-whatsapp').value);
+        if (!digits) return showToast('Ingresa un número primero', 'error');
+        window.open(`https://wa.me/${digits}?text=${encodeURIComponent('Prueba de conexión desde Diablos de Píllaro Store')}`, '_blank', 'noopener');
+      });
+      document.getElementById('settings-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        state.settings = {
+          ...state.settings,
+          whatsappNumber: sanitizePhone(document.getElementById('setting-whatsapp').value),
+          storeName: document.getElementById('setting-store-name').value.trim() || 'CLOTHING STUDIO',
+          collectionSubtitle: document.getElementById('setting-subtitle').value.trim() || 'Diablos de Píllaro',
+          heroTitle: document.getElementById('setting-hero-title').value.trim() || 'DIABLOS DE PÍLLARO',
+          heroSubtitle: document.getElementById('setting-hero-subtitle').value.trim(),
+          shippingMode: document.getElementById('setting-shipping-mode').value,
+          shippingCost: Number(document.getElementById('setting-shipping-cost').value || 0),
+          adminPin: document.getElementById('setting-admin-pin').value.trim() || '09082026',
+        };
+        await persistSettings();
+        renderSettingsUI();
+        renderCart();
+      });
+
+      // Exportar / Importar JSON
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const payload = JSON.stringify({ settings: state.settings, products: state.products, orders: state.orders }, null, 2);
+        const blob = new Blob([payload], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `diablos-de-pillaro-catalogo-${Date.now()}.json`;
+        a.click();
+        showToast('Respaldo JSON descargado');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (data.settings) { state.settings = { ...DEFAULT_SETTINGS, ...data.settings }; await persistSettings(); }
+            if (Array.isArray(data.products)) {
+              state.products = data.products;
+              for (const p of state.products) await persistProduct(p);
+            }
+            if (Array.isArray(data.orders)) state.orders = data.orders;
+            renderSettingsUI(); renderCatalog(); renderAdminProducts(); renderAdminOrders();
+            showToast('Catálogo importado correctamente');
+          } catch {
+            showToast('Archivo JSON inválido', 'error');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btn-restore-demo').addEventListener('click', () => {
+        openConfirmModal('Restaurar datos demo', 'Se restaurarán los 6 productos iniciales de la colección.', async () => {
+          state.products = getDemoProducts();
+          saveLocal();
+          for (const p of state.products) await persistProduct(p);
+          renderCatalog(); renderAdminProducts();
+        });
+      });
+
+      // Cierre genérico de modales
+      document.querySelectorAll('[data-close-modal]').forEach((b) => {
+        b.addEventListener('click', () => document.getElementById(b.dataset.closeModal).classList.add('hidden'));
+      });
+      document.getElementById('btn-close-detail').addEventListener('click', () => {
+        document.getElementById('product-detail-modal').classList.add('hidden');
+      });
+      document.getElementById('confirm-modal-cancel').addEventListener('click', () => {
+        document.getElementById('confirm-modal').classList.add('hidden');
+      });
+      document.getElementById('confirm-modal-ok').addEventListener('click', () => {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        if (typeof state.confirmCallback === 'function') state.confirmCallback();
+      });
+
+      // Tecla Escape para cerrar modales
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          ['cart-drawer-backdrop', 'product-detail-modal', 'size-guide-modal', 'pin-modal', 'order-confirm-modal', 'product-editor-modal', 'confirm-modal'].forEach((id) => {
+            document.getElementById(id)?.classList.add('hidden');
+          });
+        }
+      });
+    }
+
+    function switchToAdmin() {
+      state.isAdmin = true;
+      document.getElementById('storefront-view').classList.add('hidden');
+      document.getElementById('admin-view').classList.remove('hidden');
+      document.getElementById('admin-btn-label').textContent = 'Ver Tienda';
+      renderAdminProducts();
+      renderAdminOrders();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchToStore() {
+      state.isAdmin = false;
+      document.getElementById('admin-view').classList.add('hidden');
+      document.getElementById('storefront-view').classList.remove('hidden');
+      document.getElementById('admin-btn-label').textContent = 'Modo Admin';
+      renderCatalog();
+    }
+
+    /* ---------------------------------------------------------
+       INICIALIZACIÓN
+    --------------------------------------------------------- */
+    loadLocal();
+    renderSettingsUI();
+    renderCatalog();
+    renderCart();
+    renderAdminOrders();
+    bindEvents();
+    initCloudSync();
+  </script>
+</body>
+</html>
